@@ -1,0 +1,93 @@
+{
+ "stand_mm": [
+  80.8,
+  72.3,
+  63.4
+ ],
+ "docked_height_mm": 190.6,
+ "open_edges_volume_pieces": {
+  "Stand": [
+   0,
+   165.0,
+   1
+  ],
+  "Plug clamp front": [
+   0,
+   2.1,
+   1
+  ],
+  "Plug clamp back": [
+   0,
+   2.2,
+   1
+  ],
+  "Stand bar": [
+   0,
+   1.5,
+   1
+  ],
+  "Cable plug": [
+   0,
+   1.4,
+   1
+  ],
+  "Cable tip": [
+   0,
+   0.1,
+   1
+  ],
+  "Cable": [
+   0,
+   1.6,
+   1
+  ]
+ },
+ "overlaps": [
+  [
+   "Cable plug",
+   "Cable",
+   79
+  ],
+  [
+   "Cable tip",
+   "Feather ESP32-S3",
+   197
+  ]
+ ],
+ "remote to stand": 0.05,
+ "plug to hole edge": 0.17,
+ "cable to stand": 1.3,
+ "cable bend radius": 9.9,
+ "tip inside port mm": 6.13,
+ "contact while lifting out": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "balance point y": 13.7,
+ "foot from/to y": [
+  -27.2,
+  45.1
+ ]
+}

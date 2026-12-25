@@ -1,0 +1,40 @@
+# Optional: stop charging at 80% so the battery lasts more years. DRAFT, not tested.
+# The Feather's charger always aims for 100% and software can't tell it to stop. So the stand's USB charger goes in a smart plug,
+# and Home Assistant switches that off. Add these to automations.yaml and change the names to yours.
+# It only works on that plug: any other USB-C cable still charges to 100%.
+- alias: Couch remote, stop charging at 80%
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.couch_remote_battery_level
+      above: 79.5
+  actions:
+    - action: switch.turn_off
+      target: {entity_id: switch.remote_stand_plug}
+- alias: Couch remote, start charging below 60%
+  triggers:                                # moving the remote onto the stand wakes it, and it reports its level
+    - trigger: numeric_state
+      entity_id: sensor.couch_remote_battery_level
+      below: 60
+    - trigger: state
+      entity_id: sensor.couch_remote_battery_level
+      from: unavailable
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.couch_remote_battery_level
+      below: 60
+  actions:
+    - action: switch.turn_on
+      target: {entity_id: switch.remote_stand_plug}
+- alias: Couch remote, charging safety stop      # if the remote stops reporting, or it takes too long
+  triggers:
+    - trigger: state
+      entity_id: switch.remote_stand_plug
+      to: "on"
+      for: "05:00:00"
+    - trigger: state
+      entity_id: sensor.couch_remote_battery_level
+      to: unavailable
+      for: "00:10:00"
+  actions:
+    - action: switch.turn_off
+      target: {entity_id: switch.remote_stand_plug}

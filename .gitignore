@@ -1,0 +1,6 @@
+secrets.yaml
+.esphome/
+cad/models/
+pictures/_raw-*
+__pycache__/
+*.blend1

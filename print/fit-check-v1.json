@@ -1,0 +1,210 @@
+{
+ "case_mm": [
+  153.0,
+  53.4,
+  28.3
+ ],
+ "case_in": [
+  6.02,
+  2.1,
+  1.11
+ ],
+ "height_with_buttons_mm": 30.26,
+ "wall_min_max_and_self_crossings": {
+  "Case bottom": [
+   2.4,
+   2.4,
+   0
+  ],
+  "Case top": [
+   2.4,
+   2.4,
+   0
+  ]
+ },
+ "parts": 119,
+ "pairs_checked": 7021,
+ "overlaps": [],
+ "check_catches_a_deliberate_clash": true,
+ "gaps_mm": {
+  "nearest clicker leg to antenna end": 5.4,
+  "battery to lid": 1.6,
+  "Feather top to button board": 3.23,
+  "Feather top to solder legs": 1.33,
+  "battery lid to solder legs": 1.9,
+  "Feather board end (antenna) to battery": 12.56,
+  "Feather to motion sensor": 76.9,
+  "volume board to Wi-Fi board": 22.34,
+  "volume board to cross pad": 1.05,
+  "Feather left edge to wall (battery plug)": 5.61,
+  "port face behind the outside": 4.22,
+  "battery to case floor": 0.1,
+  "wall in front of the board corners": 1.01,
+  "sensor to case": 0.1
+ },
+ "open_edges_and_volume_cm3": {
+  "Case bottom": [
+   0,
+   29.6
+  ],
+  "Case top": [
+   0,
+   18.3
+  ],
+  "Battery lid": [
+   0,
+   3.0
+  ],
+  "Cap OK": [
+   0,
+   0.6
+  ],
+  "Cap Power": [
+   0,
+   0.8
+  ],
+  "Cap Back": [
+   0,
+   0.5
+  ],
+  "Cap Home": [
+   0,
+   0.6
+  ],
+  "Cap Menu": [
+   0,
+   0.5
+  ],
+  "Cap Previous": [
+   0,
+   0.5
+  ],
+  "Cap Play": [
+   0,
+   0.7
+  ],
+  "Cap Next": [
+   0,
+   0.5
+  ],
+  "Cross pad": [
+   0,
+   3.3
+  ],
+  "Cap VolDown": [
+   0,
+   0.2
+  ],
+  "Cap VolUp": [
+   0,
+   0.3
+  ]
+ },
+ "feather_z": [
+  5.0,
+  11.37
+ ],
+ "after_symbols_open_edges_and_volume_cm3": {
+  "Cap OK": [
+   0,
+   0.6
+  ],
+  "Cap Power": [
+   0,
+   0.8
+  ],
+  "Cap Back": [
+   0,
+   0.5
+  ],
+  "Cap Home": [
+   0,
+   0.6
+  ],
+  "Cap Menu": [
+   0,
+   0.5
+  ],
+  "Cap Previous": [
+   0,
+   0.5
+  ],
+  "Cap Play": [
+   0,
+   0.6
+  ],
+  "Cap Next": [
+   0,
+   0.5
+  ],
+  "Cross pad": [
+   0,
+   3.3
+  ],
+  "Cap VolDown": [
+   0,
+   0.2
+  ],
+  "Cap VolUp": [
+   0,
+   0.3
+  ],
+  "Icon Up": [
+   0,
+   0.0
+  ],
+  "Icon Down": [
+   0,
+   0.0
+  ],
+  "Icon Left": [
+   0,
+   0.0
+  ],
+  "Icon Right": [
+   0,
+   0.0
+  ],
+  "Icon OK": [
+   0,
+   0.0
+  ],
+  "Icon mark": [
+   0,
+   0.0
+  ],
+  "Icon Back": [
+   0,
+   0.0
+  ],
+  "Icon Home": [
+   0,
+   0.0
+  ],
+  "Icon Menu": [
+   0,
+   0.0
+  ],
+  "Icon Previous": [
+   0,
+   0.0
+  ],
+  "Icon Play": [
+   0,
+   0.0
+  ],
+  "Icon Next": [
+   0,
+   0.0
+  ],
+  "Vicon VolDown": [
+   0,
+   0.0
+  ],
+  "Vicon VolUp": [
+   0,
+   0.0
+  ]
+ },
+ "symbols_not_sealed": []
+}

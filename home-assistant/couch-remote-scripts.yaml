@@ -1,0 +1,14 @@
+# Two scripts the power button runs. Add them to Home Assistant's scripts.yaml and change the names to yours.
+# DRAFT: check each step by hand first.
+couch_remote_on:
+  alias: Couch remote, everything on
+  sequence:
+    - action: remote.turn_on
+      target: {entity_id: remote.my_xbox}
+    - action: media_player.turn_on
+      target: {entity_id: media_player.my_stereo}
+couch_remote_off:
+  alias: Couch remote, everything off
+  sequence:
+    - action: media_player.turn_off
+      target: {entity_id: [media_player.my_xbox, media_player.my_stereo]}

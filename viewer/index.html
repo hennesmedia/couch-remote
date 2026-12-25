@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Try the remote</title>
+<style>
+:root{--ink:#1b1e24;--soft:#565c67;--line:rgba(27,30,36,.16);--bg:#d3d4d6;--panel:#ecebe8;--go:#17702f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.35 -apple-system,"Segoe UI",system-ui,sans-serif}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.top{padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#tv{width:min(66vw,34vh,340px);aspect-ratio:16/9;background:#08090b;border:4px solid #121316;border-radius:8px;overflow:hidden;position:relative;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+#tv>div{position:absolute;inset:0}
+#home{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:7px;padding:9px 9px 26px;background:linear-gradient(160deg,#10241a,#0c0f14 70%)}
+.tile{border-radius:5px;display:flex;align-items:flex-end;padding:4px 6px;font-size:11px;font-weight:600;outline:2.5px solid transparent;outline-offset:1.5px}
+.tile.on{outline-color:#fff}
+#tv>#bar{inset:auto 0 0 0;height:20px;padding:0 9px;font-size:11px;display:flex;align-items:center;background:rgba(0,0,0,.5);z-index:2}
+#app{display:grid;place-items:center;font-size:20px;font-weight:700}
+#menu{left:55%!important;background:rgba(22,24,29,.97);padding:12px 10px;font-size:12px;line-height:2;z-index:3}
+#boot{display:grid;place-items:center;font-size:13px;color:#b9c3bd;background:#07130b}
+#vol{inset:auto 8px 28px auto!important;background:rgba(0,0,0,.8);border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600;z-index:4}
+[hidden]{display:none!important}
+.say{min-height:44px;max-width:380px;text-align:center;font-size:15px;display:grid;place-items:center}
+#stage{position:relative;min-height:0;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#state{position:absolute;left:16px;top:6px;font-size:13px;color:var(--soft);display:flex;gap:7px;align-items:center;pointer-events:none}
+#state i{width:9px;height:9px;border-radius:50%;background:#8b9099}
+#state.on i{background:var(--go)}
+#pick{position:absolute;right:16px;top:0}
+#dock{position:absolute;right:16px;bottom:12px}
+.panel{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.row{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center}
+.row>span{font-size:14px;color:var(--soft)}
+.set{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+button{font:600 14px/1 inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #2b6be0;outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+@media (min-width:860px){body{grid-template-columns:400px 1fr;grid-template-rows:auto 1fr}.top{grid-column:1;padding-top:32px}#tv{width:360px}#stage{grid-column:2;grid-row:1/3}.panel{grid-column:1;border:0;background:none;align-content:start;padding:20px 24px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="top">
+  <div id="tv" aria-label="Pretend TV">
+    <div id="home"></div><div id="app" hidden></div>
+    <div id="menu" hidden>Settings<br>My library<br>Close</div>
+    <div id="bar"></div><div id="vol" hidden></div><div id="boot" hidden>Starting the Xbox</div><div id="off" style="background:#08090b;z-index:5;display:grid;place-items:center;font-size:12px;color:#7d838d">Pretend TV, off</div>
+  </div>
+  <div class="say" id="say" role="status">Loading the remote</div>
+</div>
+<div id="stage">
+  <canvas id="c" aria-label="3D remote. Drag to turn, pinch to zoom, tap a button to press it."></canvas>
+  <div id="state"><i></i><span>Remote asleep</span></div>
+  <button id="pick">Pick it up</button>
+  <button id="dock">Put it on its stand</button>
+</div>
+<div class="panel">
+  <div class="row"><span id="la">Take apart</span><input id="ex" type="range" min="0" max="100" value="0" aria-labelledby="la"></div>
+  <div class="row"><span>View</span><div class="set" id="views"><button data-v="hand">Angle</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="back">Back</button></div></div>
+  <div class="row"><span>Case</span><div class="set" id="skins"><button data-s="black" aria-pressed="true">Black</button><button data-s="white" aria-pressed="false">White</button><button data-s="brass" aria-pressed="false">Brass</button><button data-s="clear" aria-pressed="false">Clear</button></div></div>
+</div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from './lib/OrbitControls.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+import { RoomEnvironment } from './lib/RoomEnvironment.js';
+const $ = q => document.querySelector(q), say = t => { $('#say').textContent = t; };
+
+/* ---------- the pretend living room ---------- */
+const NAMES = [['Movies', '#8c2f39'], ['Music', '#2f5d8c'], ['Games', '#2d7a3e'], ['Photos', '#a0672a'], ['Shows', '#5b3f8c'], ['Store', '#39636b']];
+const SONGS = ['Track one', 'Track two', 'Track three'];
+const s = { awake: false, on: false, boot: false, focus: 0, app: null, menu: false, play: true, song: 0, vol: 24 };
+$('#home').innerHTML = NAMES.map(([n, c]) => `<div class="tile" style="background:${c}">${n}</div>`).join('');
+let docked = false, volT, sleepT, wakeT, queue = [];
+function draw() {
+  $('#off').hidden = s.on || s.boot; $('#boot').hidden = !s.boot; $('#menu').hidden = !s.menu;
+  $('#home').hidden = s.app !== null; $('#app').hidden = s.app === null;
+  if (s.app !== null) { $('#app').textContent = NAMES[s.app][0]; $('#app').style.background = NAMES[s.app][1]; }
+  document.querySelectorAll('.tile').forEach((t, i) => t.classList.toggle('on', i === s.focus));
+  $('#bar').textContent = (s.play ? 'Playing: ' : 'Paused: ') + SONGS[s.song]; $('#vol').textContent = 'Stereo ' + s.vol;
+  $('#state').classList.toggle('on', s.awake); $('#state span').textContent = (s.awake ? 'Remote awake' : wakeT ? 'Waking up' : 'Remote asleep') + (docked ? ', charging' : '');
+  $('#pick').hidden = s.awake || !!wakeT || docked; $('#dock').textContent = docked ? 'Take it off the stand' : 'Put it on its stand';
+}
+function rest() { clearTimeout(sleepT); sleepT = setTimeout(() => { s.awake = false; draw(); say('A minute with no touch, so the remote went to sleep to save its battery.'); }, 60000); }
+function wake(then) {                      // about 2.5 seconds, the middle of the estimate
+  if (s.awake) { rest(); then && then(); return; }
+  then && queue.push(then); if (wakeT) return;
+  say(then ? 'Waking up. Your press is saved and sent in a moment.' : 'It felt you pick it up. Waking up.');
+  wakeT = setTimeout(() => { wakeT = 0; s.awake = true; rest(); draw(); const q = queue; queue = []; q.length ? q.forEach(f => f()) : say('Awake and on your Wi-Fi. Press any button.'); }, 2500);
+  draw();
+}
+function act(n) {
+  const xb = t => say(t + '. Sent through Home Assistant to the Xbox.');
+  if (n === 'Power') {
+    if (s.on || s.boot) return say('It’s already on. Hold the power button for one second to turn everything off.');
+    s.boot = true; draw(); say('Turning on the Xbox and stereo, through Home Assistant.');
+    setTimeout(() => { if (!s.boot) return; s.boot = false; s.on = true; s.app = null; s.menu = false; draw(); say('Everything is on. Try the cross, then the volume on the side.'); }, 3500); return;
+  }
+  if (!s.on) return say(s.boot ? 'The Xbox is still starting.' : 'Everything is off. Tap the power button first.');
+  if (n === 'VolUp' || n === 'VolDown') {
+    s.vol = Math.max(0, Math.min(60, s.vol + (n === 'VolUp' ? 2 : -2))); $('#vol').hidden = false; clearTimeout(volT); volT = setTimeout(() => { $('#vol').hidden = true; }, 1600);
+    draw(); return say('Volume ' + s.vol + '. Sent through Home Assistant to the stereo.');
+  }
+  if (n === 'Home') { s.app = null; s.menu = false; xb('Home'); }
+  else if (n === 'Back') { if (s.menu) s.menu = false; else s.app = null; xb('Back'); }
+  else if (n === 'Menu') { s.menu = !s.menu; xb('Menu'); }
+  else if (n === 'Play') { s.play = !s.play; xb(s.play ? 'Play' : 'Pause'); }
+  else if (n === 'Next' || n === 'Previous') { s.song = (s.song + (n === 'Next' ? 1 : 2)) % 3; s.play = true; xb(n); }
+  else if (n === 'OK') { if (s.menu) s.menu = false; else if (s.app === null) s.app = s.focus; xb('OK'); }
+  else { const c = s.focus % 3, r = s.focus / 3 | 0;
+    if (s.app === null && !s.menu) { if (n === 'Left' && c) s.focus--; if (n === 'Right' && c < 2) s.focus++; if (n === 'Up' && r) s.focus -= 3; if (n === 'Down' && !r) s.focus += 3; } xb(n); }
+  draw();
+}
+function allOff() { s.on = s.boot = false; s.app = null; s.menu = false; draw(); say('Everything is off: the Xbox and the stereo.'); }
+
+/* ---------- the remote (millimetres, same model as the print files) ---------- */
+const OKY = 101.98, BTN = { Power: [0, 127.38, 6.2], OK: [0, OKY, 5.2], Up: [0, OKY + 11, 6], Down: [0, OKY - 11, 6], Left: [-11, OKY, 6], Right: [11, OKY, 6],
+  Back: [-12.7, 71.5, 5], Home: [0, 71.5, 5], Menu: [12.7, 71.5, 5], Previous: [-12.7, 57.5, 5], Play: [0, 57.5, 5.5], Next: [12.7, 57.5, 5] };
+const VOL = { VolDown: 81.72, VolUp: 91.88 };
+const LIFT = { bottom: 0, feather: 42, sensor: 42, battery: 42, volboard: 100, cap_VolUp: 100, cap_VolDown: 100, lid: 72, boardA: 100, boardB: 100, top: 182 };
+const INFO = { bottom: 'Case bottom. 6 x 2.1 inches. The back swells to fill your palm, with a dip for a finger.', top: 'Case top. One smooth curve, and every button follows it.',
+  feather: 'Wi-Fi board, the brain. 2.1 x 0.9 inches. Also charges the battery by USB-C.', sensor: 'Motion sensor. Wakes the remote when you pick it up.', stand: 'Charging stand. Printed, 3.2 inches wide. Its cup matches the remote’s curve.', cable: 'An ordinary USB-C cable. It leaves through the back.', standclamp: 'Clamp that holds the plug still inside the stand.',
+  battery: 'Rechargeable battery. 2.4 x 1.3 x 0.2 inches.', lid: 'Battery cover. Keeps sharp wires off the battery.', volboard: 'Two clickers standing on edge, for the volume.',
+  boardA: 'Button board. One clicker under each button, nine here.', boardB: 'Button board for previous, play and next.', cap_Cross: 'The cross. One piece that sits on four clickers.',
+  cap_Power: 'Power button. A raised dome you can feel. Tap for on, hold one second for off.' };
+const cv = $('#c'), gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+gl.setPixelRatio(Math.min(devicePixelRatio, 2.5)); gl.toneMapping = T.NeutralToneMapping;
+const scene = new T.Scene(); scene.environmentIntensity = .9;
+const light = () => { const g = new T.PMREMGenerator(gl); scene.environment = g.fromScene(new RoomEnvironment(), .04).texture; g.dispose(); }; light();
+cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { light(); redraw(); });   // phones drop the 3D when switching apps
+const key = new T.DirectionalLight('#fff', 1.6); key.position.set(-160, -60, 300); scene.add(key, new T.HemisphereLight('#fff', '#8a8d94', 1.1)); const lamp = new T.DirectionalLight('#fff', 1.1); scene.add(lamp);
+const cam = new T.PerspectiveCamera(26, 1, 10, 4000); cam.up.set(0, 0, 1);
+let dirty = true, f = 0, ready = false, held = null, tween = null; const parts = {}, mats = {}, ray = new T.Raycaster(), P = new T.Vector2(), tgt = new T.Vector3(0, 76, 12), root = new T.Group(), stand = new T.Group(), dockparts = {}; scene.add(root, stand); stand.visible = false;
+const redraw = () => { dirty = true; };
+
+function find(e) {
+  const r = cv.getBoundingClientRect(); P.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+  ray.setFromCamera(P, cam); const h = ray.intersectObjects([root, ...(stand.visible ? [stand] : [])], true)[0]; if (!h) return null;
+  let o = h.object; while (o && !parts[o.name] && !dockparts[o.name]) o = o.parent; return { name: o.name, p: root.worldToLocal(h.point.clone()) };
+}
+function button(h) {                       // a finger is bigger than a button, so allow a little around each one
+  const { name, p } = h;
+  if (dockparts[name]) return null; if (name.startsWith('cap_') && name !== 'cap_Cross') return name.slice(4);
+  if (p.x > 20 && p.z > 8 && p.z < 21 && p.y > 75 && p.y < 99) return p.y > 86.8 ? 'VolUp' : 'VolDown';
+  if (p.z < 20) return null;
+  if (name === 'cap_Cross') { const x = p.x, y = p.y - OKY; return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'Right' : 'Left') : (y > 0 ? 'Up' : 'Down'); }
+  let best = null, d = 1.8; for (const [n, [x, y, r]] of Object.entries(BTN)) { const q = Math.hypot(p.x - x, p.y - y) - r; if (q < d) { d = q; best = n; } } return best;
+}
+const ARROW = { Up: [-1, 0], Down: [1, 0], Left: [0, -1], Right: [0, 1] };
+function move(n, down) {
+  const k = down ? 1 : 0;
+  if (ARROW[n]) { const g = parts.cap_Cross; g.rotation.set(ARROW[n][0] * .05 * k, ARROW[n][1] * .05 * k, 0); }
+  else { const g = parts['cap_' + n]; if (!g) return; if (VOL[n]) g.userData.push = -.8 * k; else g.userData.push = -.9 * k; }
+  place();
+}
+function press(n) {
+  release(); held = { n }; move(n, true);
+  if (n === 'Power' && s.awake && s.on) { say('Keep holding to turn everything off.'); held.t = setTimeout(() => { held && (held.done = true); rest(); allOff(); }, 1000); return; }
+  wake(() => act(n));
+  if (ARROW[n] || VOL[n]) held.t = setTimeout(() => { if (held) held.i = setInterval(() => { if (s.awake) { rest(); act(n); } }, 200); }, 450);
+}
+function release() {
+  if (!held) return; const h = held; held = null; clearTimeout(h.t); clearInterval(h.i); move(h.n, false);
+  if (h.n === 'Power' && h.t && !h.done) say('Hold it for a full second to turn everything off. That way a bump can’t end your movie.');
+}
+let tapped = null;
+cv.addEventListener('pointerdown', e => {
+  if (!ready || !e.isPrimary) return; const h = find(e); tapped = null; if (!h) return;
+  if (f < .02) { const n = button(h); if (n) { ctl.enabled = false; press(n); } else if (dockparts[h.name]) tapped = { h, x: e.clientX, y: e.clientY }; } else tapped = { h, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', e => {
+  release(); ctl.enabled = true;
+  if (tapped && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 8) { const n = tapped.h.name; say(INFO[n] || 'Button cap. Printed, and sits on its clicker.'); glow(n); }
+  tapped = null;
+});
+addEventListener('pointercancel', () => { release(); ctl.enabled = true; tapped = null; }); addEventListener('blur', release);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const KEYS = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Enter: 'OK', Backspace: 'Back', '+': 'VolUp', '=': 'VolUp', '-': 'VolDown' };
+addEventListener('keydown', e => { if (e.target.matches('button,input') || !KEYS[e.key] || e.repeat || !ready) return; e.preventDefault(); press(KEYS[e.key]); }); addEventListener('keyup', release);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = false; ctl.enablePan = false; ctl.minDistance = 90; ctl.maxDistance = 1600; ctl.addEventListener('change', redraw); ctl.addEventListener('start', () => { tween = null; mark(''); });
+
+function glow(n) {
+  (parts[n] || dockparts[n]).traverse(o => { if (!o.isMesh) return; const m = o.material; o.material = m.clone(); o.material.emissive.set('#2b6be0'); o.material.emissiveIntensity = .55; redraw(); setTimeout(() => { o.material.dispose(); o.material = m; redraw(); }, 650); });
+}
+function place() {
+  for (const [n, g] of Object.entries(parts)) {
+    const push = g.userData.push || 0, side = VOL[n.slice(4)] !== undefined, lift = LIFT[n] ?? 130, b = g.userData.base;
+    g.position.set(b.x + (side ? 22 * f + push : 0), b.y, b.z + lift * f + (side ? 0 : push));
+  } redraw();
+}
+/* camera: angle around, angle from straight above, distance */
+const VIEW = { hand: [.62, .78], front: [0, .001], side: [Math.PI / 2, 1.25], back: [Math.PI, Math.PI - .001] }, DVIEW = { hand: [.55, 1.18], front: [0, 1.38], side: [Math.PI / 2, 1.42], back: [Math.PI - .35, 1.25] }; let view = 'hand', zoom = 1;
+const polar = () => { const d = cam.position.clone().sub(tgt), l = d.length(); return [Math.atan2(d.x, -d.y), Math.acos(Math.max(-1, Math.min(1, d.z / l))), l]; };
+const aim = (a, b, l) => { cam.position.set(tgt.x + l * Math.sin(b) * Math.sin(a), tgt.y - l * Math.sin(b) * Math.cos(a), tgt.z + l * Math.cos(b)); ctl.target.copy(tgt); cam.lookAt(tgt); ctl.update(); redraw(); };
+function need(a, b, k) {                   // distance that fits the whole remote for this angle
+  const e = [Math.cos(a), Math.sin(a), 0], z = [Math.sin(b) * Math.sin(a), -Math.sin(b) * Math.cos(a), Math.cos(b)];
+  const u = [z[1] * e[2] - z[2] * e[1], z[2] * e[0] - z[0] * e[2], z[0] * e[1] - z[1] * e[0]], half = docked ? [42, 46, 97] : [27 + 10 * k, 77, 14 + 91 * k], t = Math.tan(cam.fov * Math.PI / 360);
+  const ext = v => half.reduce((q, h, i) => q + Math.abs(v[i]) * h, 0); return Math.max(ext(u) / t, ext(e) / t / cam.aspect) * 1.12 + ext(z) * .8;
+}
+function mark(v) { view = v; document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+function go(v, quick) {
+  mark(v); const from = polar(), [a, b] = (docked ? DVIEW : VIEW)[v]; let da = a - from[0]; da = Math.atan2(Math.sin(da), Math.cos(da)); const to = [from[0] + da, b, need(a, b, f)];
+  if (quick || matchMedia('(prefers-reduced-motion:reduce)').matches) { aim(a, b, to[2]); return; }
+  const t0 = performance.now(); tween = t => { const k = Math.min(1, (t - t0) / 520), q = 1 - (1 - k) ** 3; aim(from[0] + da * q, from[1] + (to[1] - from[1]) * q, from[2] + (to[2] - from[2]) * q); if (k === 1) tween = null; };
+}
+/* the stand: same tilt and height as the printed one */
+const TILT = 75 * Math.PI / 180, UP = new T.Vector3(0, Math.cos(TILT), Math.sin(TILT)), SIT = new T.Vector3(0, 12.557, 38.635);
+function setDock(on, quick) {
+  if (on === docked || !ready) return; release(); docked = on; stand.visible = on;
+  if (on) { f = 0; $('#ex').value = 0; place(); root.rotation.x = TILT; tgt.set(0, 14, 94); } else { root.rotation.x = 0; root.position.set(0, 0, 0); tgt.set(0, 76, 12); }
+  go('hand', true); draw(); const calm = quick || matchMedia('(prefers-reduced-motion:reduce)').matches, t0 = performance.now();
+  if (on) { (function drop(t) { if (!docked) return; const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 600)), q = (1 - k) ** 3; root.position.copy(SIT).addScaledVector(UP, 42 * q); redraw(); if (k < 1) requestAnimationFrame(drop); })(t0); say('It drops into the stand, meets the plug inside and charges.'); }
+  else if (!quick) { s.awake ? say('Off the stand and ready to use.') : wake(); }
+}
+$('#dock').onclick = () => setDock(!docked);
+$('#ex').oninput = e => {
+  if (docked) { const v = e.target.value; setDock(false, true); e.target.value = v; draw(); say('Tap a part to see what it is.'); }
+  const [a, b, l] = polar(), was = need(a, b, f), before = f; tween = null; f = e.target.value / 100; tgt.z = 12 + 92 * f; place(); aim(a, b, l * need(a, b, f) / was);
+  if (f > .02 && before <= .02) say('Tap a part to see what it is.'); if (f <= .02 && before > .02) say('Back together. The buttons work again.');
+};
+$('#views').onclick = e => { const v = e.target.dataset.v; if (v) go(v); };
+const SKIN = { black: ['#1d1e21', '#26282c', '#35c44a', 0], white: ['#bdbab2', '#d6d3cb', '#15782a', 0], brass: ['#2c1a11', '#a87831', '#1a100a', .85], clear: ['#8d98a5', '#26272a', '#35c44a', 0] };
+$('#skins').onclick = e => {
+  const k = e.target.dataset.s; if (!k || !ready) return; document.querySelectorAll('#skins button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); skin(k);
+};
+function skin(k) { const [a, b, c, m] = SKIN[k], cl = k === 'clear'; mats.case.color.set(a); mats.case.transparent = cl; mats.case.opacity = cl ? .22 : 1; mats.case.depthWrite = !cl; mats.case.needsUpdate = true;
+  mats.caps.color.set(b); mats.caps.metalness = m; mats.caps.roughness = m ? .32 : .42; mats.ink.color.set(c); redraw(); }
+$('#pick').onclick = () => wake();
+function size() { const r = $('#stage').getBoundingClientRect(); if (!r.width || !r.height) return; const p = polar(), was = ready ? need(p[0], p[1], f) : 0; gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); if (ready) aim(p[0], p[1], p[2] * need(p[0], p[1], f) / was); redraw(); }
+new ResizeObserver(size).observe($('#stage'));
+requestAnimationFrame(function loop(t) { requestAnimationFrame(loop); if (tween) tween(t); if (dirty) { dirty = false; lamp.position.copy(cam.position).sub(tgt); gl.render(scene, cam); } });
+draw();
+new GLTFLoader().load('./remote.glb', g => {
+  for (const o of [...g.scene.children]) {
+    const w = new T.Group(); w.name = o.name; const own = ['stand', 'standclamp', 'cable'].includes(o.name); if (o.name === 'cap_Cross') { w.position.set(0, OKY, 21); o.position.sub(w.position); }
+    w.userData.base = w.position.clone(); w.add(o); o.name = ''; (own ? stand : root).add(w); (own ? dockparts : parts)[w.name] = w;
+    w.traverse(m => { if (m.isMesh) mats[m.material.name] = m.material = mats[m.material.name] || m.material; });
+  }
+  size(); ready = true; skin('black'); place(); cam.position.set(0, -200, 300); go('hand', true); say('Tap the power button at the top to turn everything on.');
+  window.demo = { parts, s, setDock, isDocked: () => docked, cam, scene, press, release, at(n) { const v = n in VOL ? new T.Vector3(25.9, VOL[n], 15.7) : new T.Vector3(BTN[n][0], BTN[n][1], 27); root.localToWorld(v); v.project(cam); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
+}, undefined, () => say('The 3D model didn’t load. Pull down to refresh the page.'));
+</script>
+</body>
+</html>
