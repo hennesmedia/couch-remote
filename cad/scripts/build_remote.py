@@ -10,7 +10,7 @@ import remote_shape as sh
 from bpy_extras.object_utils import world_to_camera_view
 
 ROOT = REPO
-VER = "v1"
+VER = "v2"
 RENDER = "--no-render" not in sys.argv
 
 # ---------- sizes (mm) ----------
@@ -52,6 +52,7 @@ def ok_top(x, y): return dish(x, y) + .5
 PY, PR, PE, DOME = OK_Y + 10*P, 6.2, 2.0, 1.4                                              # Power button: middle, radius, edge rounding, extra height in the middle
 def dome(x, y): return skin_top(x, y) + DOME*max(0, 1-(math.hypot(x, y-PY)/PR)**2)
 FACE = {n: (dome if n == "Power" else dish if n in ("Up", "Down", "Left", "Right") else ok_top if n == "OK" else skin_top) for n, *_ in BUTTONS}
+CEIL, LIP = 21.95, .9                # the lips stop here (0.4 above them); lip width of the round buttons
 G = 0.1                              # small gap so touching parts don't count as overlapping
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -81,11 +82,11 @@ def box_bm(x0, x1, y0, y1, z0, z1):
     bmesh.ops.transform(bm, matrix=Matrix.Translation(((x0+x1)/2, (y0+y1)/2, (z0+z1)/2)) @
                         Matrix.Diagonal((x1-x0, y1-y0, z1-z0, 1)), verts=bm.verts)
     return bm
-def cyl_bm(x, y, z0, z1, r, seg=48, axis='Z'):
+def cyl_bm(x, y, z0, z1, r, seg=48, axis='Z', twist=0):                         # twist: degrees, keeps corners off the case's middle seam
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=z1-z0)
     rot = {'X': Matrix.Rotation(math.pi/2, 4, 'Y'), 'Y': Matrix.Rotation(math.pi/2, 4, 'X'), 'Z': Matrix.Identity(4)}[axis]
-    bmesh.ops.transform(bm, matrix=Matrix.Translation((x, y, (z0+z1)/2)) @ rot, verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((x, y, (z0+z1)/2)) @ rot @ Matrix.Rotation(math.radians(twist), 4, 'Z'), verts=bm.verts)
     return bm
 def rounded(x0, x1, y0, y1, z0, z1, r, seg=10, bevel=0, bevel_top=True):
     pts = []
@@ -136,10 +137,11 @@ adds += [box_bm(-bw+.2+i*11.4-.6, -bw+.2+i*11.4+.6, BY+2, BY+BAT[1]-2, -3, BZ-G)
 def feather_pt(bx, by): return FX_LEFT + 22.86 - by, FY + bx       # board file -> case (turned a quarter)
 for bx, by, pin in ((2.54, 2.54, 1.0), (2.54, 20.32, 1.0), (48.26, 1.8415, .85), (48.26, 20.955, .85)):
     x, y = feather_pt(bx, by)
-    adds += [cyl_bm(x, y, -3, FEATHER_Z-G, 1.7), cyl_bm(x, y, -3, FEATHER_Z+2.2, pin)]
+    adds += [cyl_bm(x, y, -3, FEATHER_Z-G, 1.7), cyl_bm(x, y, -3, FEATHER_Z+1.45, pin)]
 adds += [cyl_bm(x, y, -3, SZ-G, 3.0) for x, y in HEAD]
+adds += [box_bm(*sorted((s*3.0, s*8.0)), FY+50.8+.15, FY+50.8+3.2, -3, FEATHER_Z+1.4) for s in (-1, 1)]      # stops behind the far edge: they take the push of the plug
 PORT_Z = FEATHER_Z + 3.2; FACE_Y = FY - 1.08                                    # middle of the charging port, and its front (maker model)
-adds.append(box_bm(-9.5, 9.5, 1, FY-.35, -3, 13.2))                              # solid nose around the port
+adds.append(box_bm(-9.5, 9.5, 1, FY-.35, -3, 13.7))                              # solid nose around the port
 boolean(bot, trim(adds, lambda: sh.solid(-1, .3, 3)), 'UNION')
 def side_bar(y0, y1, hz, x0, x1, rad, bevel=0):                                  # rounded bar pointing out of the right side
     bm = rounded(-hz, hz, y0, y1, 0, x1-x0, rad, bevel=bevel)
@@ -153,7 +155,7 @@ cuts += [cyl_bm(x, y, -4, SPLIT+1, 1.4) for x, y in POSTS+HEAD] + [cyl_bm(x, y, 
 def stand_up(bm, y): bmesh.ops.transform(bm, matrix=Matrix.Translation((usb_x, y, PORT_Z)) @ Matrix.Rotation(math.pi/2, 4, 'X'), verts=bm.verts); return bm   # drawn flat, z -> toward the tail
 def pill(a, b, z0, z1): return sh.prism(sh.ring(sh.rbox(a, b, b-.001), 0, 96), z0, z1)
 def port_mouth():                                                                # smooth charging hole: straight sides for the plug, then a soft flared lip
-    HW, HH, FL = 6.75, 4.75, 1.3; bm = bmesh.new(); rows = []; y_in = FACE_Y - .35; y_lip = 2.0      # y_lip: where the flare starts
+    HW, HH, FL = 6.75, 3.7, .9; bm = bmesh.new(); rows = []; y_in = FACE_Y - .35; y_lip = 2.0      # y_lip: where the flare starts
     prof = [(0, y_in)] + [(FL*(1-math.cos(a*math.pi/16)), y_lip - FL*math.sin(a*math.pi/16)) for a in range(0, 9)] + [(FL+.02, -2)]
     for g, y in prof: rows.append([bm.verts.new((usb_x+x, y, PORT_Z+z)) for x, z in sh.ring(sh.rbox(HW+g, HH+g, HH+g-.001), 0, 96)])
     for a, b in zip(rows, rows[1:]):
@@ -172,17 +174,21 @@ def shift(pts, x, y): return [(a+x, b+y) for a, b in pts]
 def plug(f, x, y, level, z0, z1): return sh.prism(shift(sh.ring(f, level), x, y), z0, z1)
 top = add("Case top", sh.solid(1), "case", "top")
 boolean(top, [sh.solid(1, T, 1), box_bm(-40, 40, -5, L+5, SPLIT-2, SPLIT+G)], 'DIFFERENCE')
-adds = [cyl_bm(x, y, SPLIT+G, H-1, 3.0) for x, y in POSTS] + [cyl_bm(x, y, SZ+SENSOR[2]+G, H-1, 3.0) for x, y in HEAD]
+adds = [cyl_bm(x, y, SPLIT+G, H-1, 3.5) for x, y in POSTS] + [cyl_bm(x, y, SZ+SENSOR[2]+G, H-1, 3.5) for x, y in HEAD]
 for y0, sides, x0 in ((52.2, (-1, 1), 16.7), (61.2, (-1, 1), 16.7), (74, (-1, 1), 18.7), (93, (-1,), 18.7), (99, (1,), 18.7), (116, (-1, 1), 18.7), (127.5, (-1, 1), 18.7)):   # ribs that hold the boards down
     for s in sides: adds.append(box_bm(*sorted((s*x0, s*30)), y0, y0+1.6, PCB_Z+PCB_T+G, 21.5))
+BT, CAN = FEATHER_Z+1.57, FEATHER_Z+4.12                                         # top of the board, top of its metal can (maker model)
+adds += [cyl_bm(s*8.89, FY+2.54, BT+.15, H-1, 1.95) for s in (-1, 1)] + [box_bm(-6, 6, 40, 41.8, CAN+.2, H-1), box_bm(-.9, .9, 37.5, 46, CAN+.2, H-1)]      # pillars and a cross-shaped pad that keep the Wi-Fi board down
 adds += [box_bm(VX-2.8, VX+1.3, 78.5, 94, 19.6, H), box_bm(VX-2.8, VX-1.7, 78.5, 94, 19.25, 20.3)]   # hook that holds the volume board, and the battery cover, down
+adds += [cyl_bm(x, y, CEIL-.3, H+2, r+2.6, 96, twist=.7) for n, x, y, r, _ in BUTTONS if n not in ARROWS and n != "OK"] + [plug(CROSS, 0, OK_Y, 2.9, CEIL-.3, H+2)]      # ceiling the button lips stop against
 tongue = add("tongue", sh.outline(1.4, SPLIT-1.5, SPLIT+.6), "case", "tmp")
 boolean(tongue, [sh.outline(T-.02, SPLIT-3, SPLIT+3)], 'DIFFERENCE')
 bm = bmesh.new(); bm.from_mesh(tongue.data); adds.append(bm); bpy.data.objects.remove(tongue); LAYER.pop("tongue")
 boolean(top, trim(adds, lambda: sh.solid(1, .3, 6)), 'UNION')
-cuts = [cyl_bm(x, y, 18, H+3, r+.35, 96) for n, x, y, r, _ in BUTTONS if n not in ARROWS] + [cyl_bm(x, y, SPLIT-6, 20.8, 1.75) for x, y in POSTS+HEAD]
-cuts += [cyl_bm(x, y, 18, 21.95, r+1.0, 96) for n, x, y, r, _ in BUTTONS if n not in ARROWS and n != "OK"]        # room for each button's lip under the curve
-cuts += [plug(CROSS, 0, OK_Y, .35, 18, H+3), plug(CROSS, 0, OK_Y, 1.5, 18, 21.95)]
+cuts = [cyl_bm(x, y, 18, H+3, r+.35, 96, twist=1.9) for n, x, y, r, _ in BUTTONS if n not in ARROWS] + [cyl_bm(x, y, SPLIT-6, 21.7, 1.75) for x, y in POSTS+HEAD]
+cuts += [cyl_bm(x, y, 18, CEIL, r+LIP+.4, 96, twist=1.2) for n, x, y, r, _ in BUTTONS if n not in ARROWS and n != "OK"]        # room for each button's lip under the curve
+cuts += [plug(CROSS, 0, OK_Y, .35, 18, H+3), plug(CROSS, 0, OK_Y, 1.5, 18, CEIL)]
+cuts += [box_bm(x-.6, x+.6, NAV_Y-2.2, NAV_Y+2.2, 20.5, CEIL-.001) for x in (-N/2, N/2)] + [box_bm(-3.2, 3.2, 119.2, 121, 20.5, CEIL-.001)]      # clears paper-thin slivers left between neighbouring pockets
 cuts.append(vol_slot())
 boolean(top, cuts, 'DIFFERENCE')
 
@@ -220,11 +226,11 @@ for n, x, y, r, brd in BUTTONS:
     elif n == "Play": add("Resistor "+n, cyl_bm(-12, 92, zt+1.25-3.15, zt+1.25+3.15, 1.15, 16, 'X'), "res", "boards")               # on the big board, next to the volume ones
     else: add("Resistor "+n, cyl_bm(rx, y-5.6, zt+1.25-3.15, zt+1.25+3.15, 1.15, 16, 'X'), "res", "boards")
     if n in ARROWS: continue
-    cap = add("Cap "+n, cyl_bm(x, y, zt+SW_TOTAL+.05, zt+SW_TOTAL+1.05, r+.65, 96), "caps", "caps")
+    cap = add("Cap "+n, cyl_bm(x, y, zt+SW_TOTAL+.05, zt+SW_TOTAL+1.05, r+(.65 if n == "OK" else LIP), 96), "caps", "caps")
     boolean(cap, [sh.cap(sh.circle(r), x, y, zt+SW_TOTAL+.5, FACE[n], PE if n == "Power" else .9)], 'UNION')
 # one cross-shaped cap over the four arrow clickers; the round OK button moves on its own through the middle
 z0 = zt+SW_TOTAL+.05
-pad = add("Cross pad", sh.ring_cap(CROSS, 0, OK_Y, z0, dish, 1.1, 1.1, 5.55, 6.6, 1.8), "caps", "caps")
+pad = add("Cross pad", sh.ring_cap(CROSS, 0, OK_Y, z0, dish, 1.1, 1.1, 5.55, 6.6, 1.6), "caps", "caps")
 
 add("Volume board", box_bm(VX-1.6, VX, 77.1, 96.5, LID_Z+1.3, 19.5), "perf", "side")
 for n, y in VOL:
@@ -235,7 +241,7 @@ for n, y in VOL:
         lg = cyl_bm(0, 0, 0, 1.88, .9, 12); bmesh.ops.transform(lg, matrix=Matrix.Translation((VX-1.6-1.9, y+dy, VZ+dz)) @ Matrix.Rotation(math.pi/2, 4, 'Y'), verts=lg.verts)
         add(f"Leg {n} {i}", lg, "steel", "side")
     add("Resistor "+n, cyl_bm(-12, 80 if n == "VolDown" else 86, zt+1.25-3.15, zt+1.25+3.15, 1.15, 16, 'X'), "res", "boards")   # on the big button board
-    cap = add("Cap "+n, side_bar(y-5.03, y+5.03, 3.6, VX+SW_TOTAL+.05, 40, .6), "caps", "vol"); boolean(cap, [sh.solid(0, T+.2)], 'INTERSECT')
+    cap = add("Cap "+n, side_bar(*((y-5.03, y+4.85) if n == "VolDown" else (y-4.85, y+5.03)), 3.6, VX+SW_TOTAL+.05, 40, .6), "caps", "vol"); boolean(cap, [sh.solid(0, T+.2)], 'INTERSECT')
     b = sh.cap(sh.rbox(4.4, 2.9, 2.6), y, VZ, VX+SW_TOTAL+.4, lambda a, c: sh.side_x(a, c)+1.1, .8)                # drawn as (along, up, out), then turned to face the side
     for v in b.verts: v.co = (v.co.z, v.co.x, v.co.y)
     bmesh.ops.recalc_face_normals(b, faces=b.faces); boolean(cap, [b], 'UNION')

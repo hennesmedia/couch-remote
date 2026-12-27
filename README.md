@@ -2,9 +2,21 @@
 
 A 3D printed remote for an Xbox and a stereo that works through [Home Assistant](https://www.home-assistant.io/) over Wi-Fi. No infrared, so no pointing at the TV.
 
-![The remote on its charging stand](pictures/remote-on-its-stand-v1.png)
+![The remote on its charging stand](pictures/remote-on-its-stand-v2.png)
 
-> **Early design. Nobody has built one yet.** The parts fit together on the computer, but nothing has been printed, soldered or run on real hardware. Print a test piece before you buy parts.
+> **Don't print the whole thing yet. Nobody has built one.** Version 2 fixes the faults we found in version 1, but only on the computer. Nothing has been printed, soldered or run on real hardware. Print small test pieces first: one button in its hole, the charging hole, the screw posts, and the stand's cup.
+
+### If you downloaded version 1, don't print it
+We measured it and found these faults. The design was wrong, not your printer.
+
+| Version 1 fault | Version 2 (measured in the model) |
+|---|---|
+| Buttons could lift 0.65 to 2.3 mm and rattle | Stop after 0.4 mm. OK can still lift 0.55 mm |
+| Nothing held the Wi-Fi board down (5.3 mm of lift) | Lifts 0.35 mm, with stops behind it for the push of the plug |
+| Rim around the charging hole was 0.25 mm thick | Thicker and deeper, and the hole is bigger: 13.5 x 7.4 mm |
+| Volume buttons were 0.1 mm apart and could stick | 0.46 mm apart |
+| The stand tipped when you pressed a button | Leans back 35 degrees on a wider, longer foot. **Needs the coins below.** Estimated, not tested |
+| Two screws had 0.19 mm to spare | 1.09 mm |
 
 **[Try it in 3D](viewer/)**: turn it, press the buttons, take it apart, drop it in the stand. (Needs a web server or GitHub Pages; it won't open from a folder.)
 
@@ -15,12 +27,13 @@ A 3D printed remote for an Xbox and a stereo that works through [Home Assistant]
 
 | Buttons | Inside | Stand, cut in half |
 |---|---|---|
-| ![Buttons](pictures/remote-buttons-v1.png) | ![All the parts](pictures/remote-exploded-view-v1.png) | ![Stand](pictures/remote-stand-cutaway-v1.png) |
+| ![Buttons](pictures/remote-buttons-v2.png) | ![All the parts](pictures/remote-exploded-view-v2.png) | ![Stand](pictures/remote-stand-cutaway-v2.png) |
 
 ## What's in here
 | Folder | What it is |
 |---|---|
-| `print/` | STL files, in millimetres |
+| `print/` | STL files, in millimetres, for printing |
+| `step/` | STEP files of the same parts, in millimetres, for changing them in CAD |
 | `pictures/` | Pictures, inside layout, wiring diagram |
 | `firmware/` | ESPHome settings. **Draft, never compiled** |
 | `home-assistant/` | Two scripts for the power button, and an optional 80% charge limit. **Draft** |
@@ -40,16 +53,22 @@ A 3D printed remote for an Xbox and a stereo that works through [Home Assistant]
 | A thin USB-C cable | for the stand |
 
 ## Wiring
-![Wiring](pictures/remote-wiring-v1.png)
+![Wiring](pictures/remote-wiring-v2.png)
 
 - Leave pin 13 empty: it runs a light on the board.
 - Power the sensor from the 3V pin, not the small STEMMA plug, which switches off during sleep.
 
 ## Printing
-- Sizes: remote 153 x 53 x 28 mm, stand 81 x 72 x 63 mm.
+- Sizes: remote 153 x 53 x 28 mm, stand 100 x 138 x 69 mm.
+- The stand needs weight. Put 10 US quarters (or about 57 g) in each of the two round pockets underneath, and cover them with stick-on feet.
 - For two colours, load `button-caps` and `button-symbols-green` together as one object with two parts.
 - The two case halves should come out smoothest standing on the wide end, with a brim and supports. Not tested.
 - The stand's plug clamp is sized for a guessed plug (11.6 x 6.2 mm). Measure yours, change `PLUG` in `cad/scripts/build_stand.py`, and run it again.
+
+## STEP files
+- They were made from the STL files. Flat faces and round holes came out as true flats and cylinders, and the curved outside as smooth surfaces. The largest difference we measured from the STL is about 0.17 mm, on the stand; 0.09 mm or less on the rest.
+- There is no feature history, and the curved skin is split into patches with uneven seams, so holes are easy to change but the outer shape is not. To change that, edit the scripts in `cad/`.
+- `button-caps` holds 11 parts and `button-symbols-green` holds 22 small ones, all in their real places.
 
 ## Setting it up
 1. Wire it on a breadboard first.
@@ -63,7 +82,11 @@ The board's charger always goes to 100%. To be kinder to the battery, plug the s
 
 ## Known problems
 - Three buttons sit close to the Wi-Fi antenna. Check the signal before you close the case.
-- Pressing buttons hard while it is on the stand may tip it.
+- The stand should stay put for a normal click with the coins in, but by a small margin (1.3 N sideways on the volume buttons, against up to 1.27 N for a click). The weights are guesses.
+- Menu, Previous and Next can't wake it from sleep yet. Pick it up or press another button first.
+- The wires, the battery's plug and the two charge-sensing resistors are not in the 3D model, so check there is room for them.
+- The software has never been compiled, and the volume buttons use Home Assistant's normal volume steps with no upper limit.
+- The stand takes a plain USB-C plug. A magnetic tip has not been designed in or tested.
 - Face down, the power button could be pressed by the table.
 
 ## Battery safety

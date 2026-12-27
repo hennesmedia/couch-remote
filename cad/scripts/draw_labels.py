@@ -2,7 +2,7 @@
 import os as _os; HERE = _os.path.dirname(_os.path.abspath(__file__)); REPO = _os.path.dirname(_os.path.dirname(HERE))
 import json
 from PIL import Image, ImageDraw, ImageFont
-R = REPO + '\\pictures\\'; V = 'v1'
+R = REPO + '\\pictures\\'; V = 'v2'
 F = lambda s, b=False: ImageFont.truetype(r'C:\Windows\Fonts\segoeui%s.ttf' % ('b' if b else ''), s)
 INK, GREY, GOLD, BG = (28, 32, 40), (95, 102, 114), (176, 122, 40), (244, 242, 237)
 
@@ -10,7 +10,7 @@ INK, GREY, GOLD, BG = (28, 32, 40), (95, 102, 114), (176, 122, 40), (244, 242, 2
 im = Image.open(R + f'_raw-exploded-{V}.png').convert('RGB'); pts = json.load(open(R + f'_raw-exploded-{V}.json'))
 W, H = im.width + 330, im.height; c = Image.new('RGB', (W, H), im.getpixel((5, 5))); c.paste(im, (-170, 0)); d = ImageDraw.Draw(c)
 d.text((60, 50), 'What goes inside', font=F(64, True), fill=INK)
-d.text((60, 130), 'Handheld remote, Draft version 1. To scale.', font=F(34), fill=(60, 66, 78))
+d.text((60, 130), 'Handheld remote, Draft version 2. To scale.', font=F(34), fill=(60, 66, 78))
 rows = [('top', 'Case top', '6.0 x 2.1 inches'), ('power', 'Power button', 'everything on or off'), ('caps', 'Top buttons', 'cross pad + 7 round'), ('boards', 'Button boards', 'a clicker under each cap'),
         ('lid', 'Battery cover', 'keeps sharp wires off it'), ('battery', 'Battery', 'rechargeable'), ('vol', 'Volume + and -', 'on the side, for the stereo'),
         ('chip', 'Wi-Fi board', 'the brain, USB-C charging'), ('sensor', 'Motion sensor', 'wakes it when picked up'), ('bottom', 'Case bottom', '4 screws from the back')]

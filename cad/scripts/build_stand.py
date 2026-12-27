@@ -5,9 +5,9 @@ import bpy, bmesh, json, math, sys
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, HERE); import remote_shape as sh
-R = REPO; VER = "v1"
+R = REPO; VER = "v2"
 bpy.ops.wm.open_mainfile(filepath=R + rf"\cad\models\handheld-remote-{VER}.blend"); S = bpy.context.scene; REMOTE = list(S.objects)
-LEAN, Z0, ZC, RIM = 15.0, 42.0, 13.0, 17.0        # lean back (degrees), tail height, middle of the tail, cup depth
+LEAN, Z0, ZC, RIM = 35.0, 46.0, 13.0, 17.0        # lean back (degrees), tail height, middle of the tail, cup depth
 PORT_Z, PLATE_Y = 8.2, 3.87                         # port middle, and the flat inside the charging hole (remote script)
 PLUG, PLUG_LEN = (11.6, 6.2), 22.0                  # the cable's plastic plug body: GUESS, measure your cable
 D = Matrix.Translation((0, 0, Z0)) @ Matrix.Rotation(math.radians(90-LEAN), 4, 'X') @ Matrix.Translation((0, 0, -ZC))     # remote -> standing in the stand
@@ -40,28 +40,29 @@ def section(y, d):                                   # the remote's outline at l
         a, b2 = p[i-1], p[(i+1) % N]; tx, tz = b2[0]-a[0], b2[1]-a[1]; k = math.hypot(tx, tz); out.append((p[i][0]+tz/k*d, p[i][1]-tx/k*d))
     return out
 def at(y, d): return [D @ Vector((x, y, z+ZC)) for x, z in section(y, d)]
-AX, BY_, CY = 41.0, 36.0, 9.0                        # foot: half width, half depth, how far back its middle sits
-def foot(g, z, a=AX, b=BY_, cy=CY, n=2.2): return [Vector((x, cy-q, z)) for x, q in sh.ring(lambda x, q: abs(x/(a+g))**n + abs(q/(b+g))**n - 1, 0, N)]
+AX, BY_, CY = 50.0, 69.0, 24.0                        # foot: half width, half depth, how far back its middle sits
+def foot(g, z, a=AX, b=BY_, cy=CY, n=2.2): return [Vector((x, cy-q, z)) for x, q in sh.ring(lambda x, q: abs(x/(a+g))**n + abs(q/(b+g))**n - 1, 0, N, 150)]
 u = (D.to_3x3() @ Vector((0, 1, 0))).normalized()
 top = at(RIM, 3.6); base = foot(0, 3); rows = [foot(-3*(1-math.sin(a)), 3-3*math.cos(a)) for a in [i*math.pi/12 for i in range(6)]]
 mid = sum(top, Vector())/N
 for k in range(33):
     s = k/32; row = []
     for p0, p3 in zip(base, top):
-        out = p3-mid; p1 = p0 + Vector((p0.x*.05, (p0.y-CY)*.05, 27)); p2 = p3 + out*.42 - u*3
+        out = p3-mid; p1 = p0 + Vector((-p0.x*.05, -(p0.y-CY)*.10, 15)); p2 = p3 + out*.22 - u*13
         row.append(p0*(1-s)**3 + p1*3*s*(1-s)**2 + p2*3*s*s*(1-s) + p3*s**3)
     rows.append(row)
 rows += [at(RIM+1.5*math.sin(a), 3.6-1.5*(1-math.cos(a))) for a in [i*math.pi/12 for i in range(1, 7)]]
 body = add("Stand", loft(rows), "case")
 cup = sh.solid(0, -.4); bmesh.ops.translate(cup, vec=(0, .35, 0), verts=cup.verts)                       # rests on the tail tip, 0.4 mm of room around the sides
 lead = loft([at(RIM+k, .4+g) for k, g in ((-.4, 0), (.4, .25), (1.0, .7), (1.5, 1.4), (4, 1.4))])          # soft lead-in at the rim
-hole = sh.prism([(x, z+PORT_Z) for x, z in sh.ring(sh.rbox(6.75, 4.85, 4.8), 0, 96)], -12, 12)               # plug comes up through here (drawn flat, turned along the remote)
+hole = sh.prism([(x, z+PORT_Z) for x, z in sh.ring(sh.rbox(6.75, 3.85, 3.8), 0, 96)], -12, 12)               # plug comes up through here (drawn flat, turned along the remote)
 flip = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 WX, WZ0, WZ1, WY0, WY1 = 11.8, PORT_Z-8.3, PORT_Z+8.3, -19.0, -3.6                                        # well for the plug clamp
-cuts = [T(cup), lead, T(hole, D @ flip), T(box(-WX, WX, WY0-1, WY1, WZ0, WZ1)), T(box(-22.5, 22.5, -80, WY0, PORT_Z-9.5, PORT_Z+9.5))]
-cuts += [loft([foot(0, z, a, b, cy) for z, a, b, cy in ((-1, 30, 27, 8), (4, 30, 27, 8), (24, 13, 10, 0))])]     # hollow for the cable, sloped so it prints without support
+cuts = [T(cup), lead, T(hole, D @ flip), T(box(-WX, WX, WY0-1, WY1, WZ0, WZ1)), T(box(-22.5, 22.5, -52, WY0, PORT_Z-9.5, PORT_Z+9.5))]
+cuts += [loft([foot(0, z, a, b, cy) for z, a, b, cy in ((-1, 36, 36, -2), (4, 36, 36, -2), (22, 14, 12, -13))])]     # hollow for the cable, sloped so it prints without support
 cuts += [T(cyl((s*17.5, WY0-1, PORT_Z), (s*17.5, WY0+11, PORT_Z), 1.25)) for s in (-1, 1)]                      # screw holes for the bar
-cuts += [box(-3.2, 3.2, 10, 70, -1, 3.6), cyl((0, 10, 3.6), (0, 70, 3.6), 3.2)]                                # cable leaves at the back
+cuts += [box(-3.2, 3.2, 10, 110, -1, 3.6), cyl((0, 10, 3.6), (0, 110, 3.6), 3.2)]                                # cable leaves at the back
+COINS = [(-17.8, 45), (17.8, 45)]; cuts += [cyl((x, y, -1), (x, y, 18.4), 12.7, 64) for x, y in COINS]            # weight: a stack of 10 US quarters (24.3 mm, 5.67 g each) goes in each, under a stick-on foot
 boolean(body, cuts, 'DIFFERENCE')
 # plug clamp: two halves squeezed around the cable's plug by two small screws, then slid up into the well
 for nme, a, b in (("Plug clamp front", PORT_Z+.4, WZ1-.25), ("Plug clamp back", WZ0+.25, PORT_Z-.4)):
@@ -73,12 +74,13 @@ boolean(bar, [T(cyl((0, -30, PORT_Z), (0, 0, PORT_Z), 3.6)), T(box(-2.6, 2.6, -3
 F = PLATE_Y - .17
 add("Cable plug", sh.prism([(x, z+PORT_Z) for x, z in sh.ring(sh.rbox(PLUG[0]/2, PLUG[1]/2, 2.8), 0, 96)], F-PLUG_LEN, F), "battery", D @ flip)
 add("Cable tip", sh.prism([(x, z+PORT_Z) for x, z in sh.ring(sh.rbox(4.12, 1.2, 1.19), 0, 64)], F+.02, F+6.65), "steel", D @ flip)
-p0 = D @ Vector((0, F-PLUG_LEN-.02, PORT_Z)); ctrl = [p0, p0-u*13, Vector((0, 0, 1.2)), Vector((0, 25, 3.0))]; path = [ctrl[0]*(1-s)**3+ctrl[1]*3*s*(1-s)**2+ctrl[2]*3*s*s*(1-s)+ctrl[3]*s**3 for s in [i/24 for i in range(25)]] + [Vector((0, y, 2.6)) for y in (32, 40, 60, 90, 130)]
+p0 = D @ Vector((0, F-PLUG_LEN-.02, PORT_Z)); ctrl = [p0, p0-u*17, Vector((0, -26, 1.6)), Vector((0, 26, 3.0))]; nn = Vector((0, math.cos(math.radians(LEAN)), -math.sin(math.radians(LEAN)))); p1 = p0-u*6; RB = (p1.z-2.7)/(1+math.sin(math.radians(LEAN)))      # 6 mm straight, then one even bend toward the back
+path = [p0] + [p1+nn*RB-nn*RB*math.cos(a)-u*RB*math.sin(a) for a in [math.radians((90+LEAN)*i/24) for i in range(25)]] + [Vector((0, y, 2.7)) for y in (20, 44, 64, 100, 140)]
 rr = []
 for i, p in enumerate(path):
     t = (path[min(i+1, len(path)-1)]-path[max(i-1, 0)]).normalized(); a = Vector((1, 0, 0)); b = t.cross(a); rr.append([p+(a*math.cos(k*math.pi/12)+b*math.sin(k*math.pi/12))*1.9 for k in range(24)])
 add("Cable", loft(rr), "battery")
-bend = min(1/max(1e-9, 4*abs((b-a).cross(c-b).length/2)/((b-a).length*(c-b).length*(c-a).length)) for a, b, c in zip(path[:25], path[1:25], path[2:25]))
+bend = min(1/max(1e-9, 4*abs((b-a).cross(c-b).length/2)/((b-a).length*(c-b).length*(c-a).length)) for a, b, c in zip(path[1:26], path[2:26], path[3:26]))
 
 for o in REMOTE: o.matrix_world = D @ o.matrix_world
 bpy.context.view_layer.update()
@@ -102,8 +104,13 @@ for i, a in enumerate(names):
         k = C[a][0].overlap(C[b][0])
         if k: bad.append((a, b, len(k)))
 def gap(a, b): return round(min(min(C[b][0].find_nearest(v)[3] for v in C[a][1]), min(C[a][0].find_nearest(v)[3] for v in C[b][1])), 2)
+_b = bmesh.new(); _b.from_mesh(body.data); bmesh.ops.triangulate(_b, faces=_b.faces); TRI = [[v.index for v in f.verts] for f in _b.faces]; _b.free()
 info = {n: solid_info(o)[:3] for n, o in NEW.items()}; vs, cs = solid_info(body)[1], solid_info(body)[3]
-m1, m2 = vs*1.24*.5, 105.0; cr = D @ Vector((0, 75, 13)); cg = (cs*m1 + cr*m2)/(m1+m2)                 # half-filled print, remote about 105 g: guesses
+AR = sum(((b-a).cross(c-a)).length/2 for a, b, c in ((C["Stand"][1][i] for i in t) for t in TRI))/100; m1, m2 = ((vs-AR*.12)*.15+AR*.12)*1.24, 105.0; cr = D @ Vector((0, 75, 13)); cn = Vector((0, 45, 9)); mc = 113.4; cg0 = (cs*m1 + cr*m2)/(m1+m2); cg = (cs*m1 + cr*m2 + cn*mc)/(m1+m2+mc)                 # half-filled print, remote about 105 g: guesses
+OKY = 71.5+12*2.54; TIP = {}; NOCOIN = {}
+for k, y, z in (("Power", OKY+25.4, 28.2), ("Up", OKY+10.16, 27.4), ("OK", OKY, 27), ("Home", 71.5, 27.5), ("Play", 57.5, 27.3)):          # push straight into a button until the back edge of the foot is the pivot
+    q, f = D @ Vector((0, y, z)), D.to_3x3() @ Vector((0, 0, -1)); rear = max(v.y for v in C["Stand"][1]); arm = f.y*q.z + f.z*(rear-q.y); TIP[k], NOCOIN[k] = [round(m/1000*9.81*(rear-g.y)/arm, 2) if arm > 0 else 99 for m, g in ((m1+m2+mc, cg), (m1+m2, cg0))]
+q = D @ Vector((26, 86.8, 15.7)); TIP["Volume, sideways"] = round((m1+m2+mc)/1000*9.81*max(v.x for v in C["Stand"][1])/q.z, 2)
 ys = [v.y for v in C["Stand"][1]]; zs = [v.z for v in C["Stand"][1]]; xs = [v.x for v in C["Stand"][1]]
 # lifting it straight out: slide the remote up in steps and look for contact
 slide = []
@@ -111,7 +118,7 @@ for k in range(1, 25):
     bm = bmesh.new(); bm.from_mesh(bpy.data.objects["Case bottom"].data); bm.transform(Matrix.Translation(u*k) @ D); bmesh.ops.triangulate(bm, faces=bm.faces); t = BVHTree.FromBMesh(bm); bm.free(); slide.append(len(t.overlap(C["Stand"][0])))
 rep = {"stand_mm": [round(max(q)-min(q), 1) for q in (xs, ys, zs)], "docked_height_mm": round(max(v.z for v in C["Case top"][1]), 1), "open_edges_volume_pieces": info, "overlaps": bad,
        "remote to stand": gap("Case bottom", "Stand"), "plug to hole edge": gap("Cable plug", "Case bottom"), "cable to stand": gap("Cable", "Stand"), "cable bend radius": round(bend, 1), "tip inside port mm": round(F+6.65-4.22, 2),
-       "contact while lifting out": slide, "balance point y": round(cg.y, 1), "foot from/to y": [round(min(ys), 1), round(max(ys), 1)]}
+       "contact while lifting out": slide, "tips over at N (needs 1.27 or more)": TIP, "same without the coins": NOCOIN, "guessed weights g": {"stand print": round(m1), "remote": m2, "coins": mc}, "balance point y": round(cg.y, 1), "foot from/to y": [round(min(ys), 1), round(max(ys), 1)]}
 print("STAND", json.dumps(rep)); json.dump(rep, open(R + rf"\print\stand-check-{VER}.json", "w"), indent=1)
 for n, f, back in (("Stand", "stand", False), ("Plug clamp front", "stand-plug-clamp-front", True), ("Plug clamp back", "stand-plug-clamp-back", True), ("Stand bar", "stand-bar", True)):
     o = NEW[n].copy(); o.data = NEW[n].data.copy(); S.collection.objects.link(o)

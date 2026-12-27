@@ -1,14 +1,14 @@
 {
  "stand_mm": [
-  80.8,
-  72.3,
-  63.4
+  100.0,
+  137.9,
+  69.2
  ],
- "docked_height_mm": 190.6,
+ "docked_height_mm": 173.7,
  "open_edges_volume_pieces": {
   "Stand": [
    0,
-   165.0,
+   235.9,
    1
   ],
   "Plug clamp front": [
@@ -38,26 +38,21 @@
   ],
   "Cable": [
    0,
-   1.6,
+   1.9,
    1
   ]
  },
  "overlaps": [
   [
-   "Cable plug",
-   "Cable",
-   79
-  ],
-  [
    "Cable tip",
    "Feather ESP32-S3",
-   197
+   196
   ]
  ],
  "remote to stand": 0.05,
  "plug to hole edge": 0.17,
  "cable to stand": 1.3,
- "cable bend radius": 9.9,
+ "cable bend radius": 13.1,
  "tip inside port mm": 6.13,
  "contact while lifting out": [
   0,
@@ -85,9 +80,29 @@
   0,
   0
  ],
- "balance point y": 13.7,
+ "tips over at N (needs 1.27 or more)": {
+  "Power": 1.55,
+  "Up": 1.79,
+  "OK": 2.0,
+  "Home": 3.09,
+  "Play": 4.12,
+  "Volume, sideways": 1.3
+ },
+ "same without the coins": {
+  "Power": 1.07,
+  "Up": 1.24,
+  "OK": 1.38,
+  "Home": 2.14,
+  "Play": 2.85
+ },
+ "guessed weights g": {
+  "stand print": 96,
+  "remote": 105.0,
+  "coins": 113.4
+ },
+ "balance point y": 36.8,
  "foot from/to y": [
-  -27.2,
-  45.1
+  -45.0,
+  92.9
  ]
 }

@@ -4,7 +4,7 @@ import os as _os; HERE = _os.path.dirname(_os.path.abspath(__file__)); REPO = _o
 import bpy, math
 from mathutils import Matrix
 R = REPO
-bpy.ops.wm.open_mainfile(filepath=R + r"\cad\models\handheld-remote-stand-v1.blend")
+bpy.ops.wm.open_mainfile(filepath=R + r"\cad\models\handheld-remote-stand-v2.blend")
 S = bpy.context.scene
 STAND = ("Stand", "Plug clamp", "Cable")
 for o in S.objects:                                        # the file has the remote standing up; lay it back down, the page stands it up itself
