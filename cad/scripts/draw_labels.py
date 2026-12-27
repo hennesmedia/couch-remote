@@ -45,7 +45,7 @@ c.save(R + f'remote-inside-layout-{V}.png')
 for a, b in (('outside', 'outside'), ('back', 'back'), ('port', 'charging-hole'), ('buttons', 'buttons'), ('docked', 'on-its-stand'), ('stand', 'stand')): Image.open(R + f'_raw-{a}-{V}.png').convert('RGB').save(R + f'remote-{b}-{V}.png')
 
 # --- wiring diagram ---
-c = Image.new('RGB', (1500, 2080), BG); d = ImageDraw.Draw(c)
+c = Image.new('RGB', (1500, 2560), BG); d = ImageDraw.Draw(c)
 d.text((60, 45), 'Wiring', font=F(64, True), fill=INK)
 d.text((60, 125), 'Wi-Fi board seen from the front, USB-C at the top. Pins in their real order.', font=F(32), fill=GREY)
 bx0, bx1, top, st = 560, 940, 230, 72
@@ -53,9 +53,9 @@ d.rounded_rectangle((bx0, top-10, bx1, top+16*st+30), 28, fill=(36, 52, 84)); d.
 d.text((750, top+120), 'Feather', font=F(38, True), fill='white', anchor='mm'); d.text((750, top+165), 'ESP32-S3', font=F(32), fill='white', anchor='mm')
 left = ['RST', '3V', '3V', 'GND', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'SCK', 'MO', 'MI', 'RX', 'TX', 'DB']
 right = [None]*4 + ['BAT', 'EN', 'USB', '13', '12', '11', '10', '9', '6', '5', 'SCL', 'SDA']
-use = {'A0': 'Up', 'A1': 'Down', 'A2': 'Left', 'A3': 'Right', 'A4': 'OK', 'A5': 'Back', 'SCK': 'Menu *', 'MO': 'Previous *', 'MI': 'Next *',
+use = {'A0': 'Up', 'A1': 'Down', 'A2': 'Left', 'A3': 'Right', 'A4': 'OK', 'A5': 'Back', 'SCK': 'Menu *', 'MO': 'Previous *', 'MI': 'Next *', 'RX': 'Charge sensing', 'USB': 'Charge sensing',
        '12': 'Home', '11': 'Play / Pause', '10': 'Power', '9': 'Volume down', '6': 'Volume up'}
-sens = {'5': 'INT1 (wake)', 'SCL': 'SCL', 'SDA': 'SDA'}
+sens = {'5': 'INT1, by diode *', 'SCL': 'SCL', 'SDA': 'SDA'}
 py = lambda i: top + 60 + i*st
 for side, names in (('L', left), ('R', right)):
     for i, n in enumerate(names):
@@ -86,6 +86,15 @@ d.line([(330, y+90), (330, y+62)], fill=INK, width=5); d.rectangle((312, y+2, 34
 d.text((365, y+12), '100k resistor', font=F(28), fill=INK); d.text((300, y-24), '3V', font=F(32, True), fill=(170, 40, 30), anchor='rm')
 d.ellipse((556, y+82, 572, y+98), fill=INK); d.line([(572, y+88), (650, y+56)], fill=INK, width=6); d.ellipse((652, y+82, 668, y+98), fill=INK); d.text((612, y+110), 'button', font=F(30), fill=INK, anchor='ma')
 d.line([(668, y+90), (830, y+90)], fill=INK, width=6); d.text((845, y+90), 'GND', font=F(32, True), fill=INK, anchor='lm')
-d.text((60, y+215), '* Menu, Previous and Next work once the remote is awake, but can\'t wake it', font=F(30), fill=GREY)
-d.text((60, y+255), '  by themselves. Picking it up, or any of the other 11 buttons, does.', font=F(30), fill=GREY)
+PUR = (120, 50, 160); y += 215
+d.text((60, y), '* Four diodes let these wake the remote', font=F(40, True), fill=INK); y += 85
+d.text((80, y), 'pin 5', font=F(32, True), fill=INK); d.text((80, y+44), '+ its own 100k', font=F(26), fill=GREY); d.text((80, y+76), 'resistor to 3V', font=F(26), fill=GREY)
+d.line([(180, y+20), (420, y+20)], fill=PUR, width=6); d.line([(420, y+20), (420, y+20+3*66)], fill=PUR, width=6)
+for i, n in enumerate(('Menu  (pin SCK)', 'Previous  (pin MO)', 'Next  (pin MI)', 'Motion sensor INT1')):
+    q = y+20+i*66; d.line([(420, q), (820, q)], fill=PUR, width=6); d.rectangle((560, q-17, 670, q+17), fill=(236, 170, 120), outline=INK, width=3); d.rectangle((640, q-17, 654, q+17), fill=INK); d.text((840, q), n, font=F(30, True), fill=INK, anchor='lm')
+d.text((60, y+262), 'BAT85 diodes. The striped end points at the button or the sensor, never at pin 5.', font=F(30), fill=INK); y += 345
+d.text((60, y), 'Charge sensing', font=F(40, True), fill=INK); y += 85
+d.line([(170, y), (1130, y)], fill=GOLD, width=6)
+for a, b, n in ((290, 440, '100k'), (790, 940, '150k')): d.rectangle((a, y-19, b, y+19), fill=BG, outline=INK, width=5); d.text(((a+b)/2, y+32), n, font=F(28), fill=INK, anchor='ma')
+d.text((155, y), 'USB', font=F(32, True), fill=INK, anchor='rm'); d.text((1145, y), 'GND', font=F(32, True), fill=INK, anchor='lm'); d.line([(615, y), (615, y+42)], fill=GOLD, width=6); d.text((615, y+48), 'RX pin', font=F(32, True), fill=INK, anchor='ma')
 c.save(R + f'remote-wiring-{V}.png')

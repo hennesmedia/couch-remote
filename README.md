@@ -22,7 +22,7 @@ We measured it and found these faults. The design was wrong, not your printer.
 
 ## What it does
 - Real buttons: up, down, left, right, OK, back, home, menu, previous, play, next, power, and volume on the side.
-- Wakes when you pick it up, or when you press most buttons. Sleeps after a minute.
+- Wakes when you pick it up, or when you press any button. Sleeps after a minute.
 - Charges by USB-C, in a stand or with any cable.
 
 | Buttons | Inside | Stand, cut in half |
@@ -35,7 +35,7 @@ We measured it and found these faults. The design was wrong, not your printer.
 | `print/` | STL files, in millimetres, for printing |
 | `step/` | STEP files of the same parts, in millimetres, for changing them in CAD |
 | `pictures/` | Pictures, inside layout, wiring diagram |
-| `firmware/` | ESPHome settings. **Draft, never compiled** |
+| `firmware/` | ESPHome settings. **Compiles, never run on a real board** |
 | `home-assistant/` | Two scripts for the power button, and an optional 80% charge limit. **Draft** |
 | `viewer/` | The 3D page |
 | `cad/` | Python scripts that build the model in Blender 5.3 |
@@ -46,7 +46,9 @@ We measured it and found these faults. The design was wrong, not your printer.
 | [Adafruit ESP32-S3 Feather, #5477](https://www.adafruit.com/product/5477) | the brain, with a battery charger |
 | [SparkFun LIS3DH motion sensor, SEN-13963](https://www.sparkfun.com/sparkfun-triple-axis-accelerometer-breakout-lis3dh.html) | cut its small SJ2 jumper |
 | 14 x Omron B3F-1000 clickers | 6 x 6 x 4.3 mm |
-| 14 x 100k resistors | one per button |
+| 16 x 100k resistors, 1 x 150k | one per button, one for the wake line, two for charge sensing |
+| 4 x BAT85 diodes | let Menu, Previous, Next and the motion sensor share one wake pin |
+| Thin wire, about 0.8 mm outside (30 AWG silicone) | about 3 m to be safe, lengths in `print/wires-check-v2.json` |
 | [Adafruit 1200 mAh battery, #258](https://www.adafruit.com/product/258) or [500 mAh, #1578](https://www.adafruit.com/product/1578) | about 7 or 3 weeks at 10 minutes a day (estimates) |
 | Hole board, 1.6 mm, 0.1 inch spacing | cut into three small boards |
 | M2.5 screws and heat-set inserts | 4 for the case, a few small ones for the stand |
@@ -55,7 +57,12 @@ We measured it and found these faults. The design was wrong, not your printer.
 ## Wiring
 ![Wiring](pictures/remote-wiring-v2.png)
 
+![Where the wires run, button boards hidden](pictures/remote-wires-boards-hidden-v2.png)
+
 - Leave pin 13 empty: it runs a light on the board.
+- The diodes' striped ends point at the button or the sensor, never at pin 5.
+- Wire each clicker from corner to corner. Two legs on the same side can already be joined inside.
+- In the computer model all 33 wires and the battery plug fit with nothing touching. The short jumpers under each button board are not drawn, but 1.2 mm is kept free for them.
 - Power the sensor from the 3V pin, not the small STEMMA plug, which switches off during sleep.
 
 ## Printing
@@ -71,6 +78,8 @@ We measured it and found these faults. The design was wrong, not your printer.
 - `button-caps` holds 11 parts and `button-symbols-green` holds 22 small ones, all in their real places.
 
 ## Setting it up
+If you used an earlier copy of the software, replace it: that one didn't compile, and it never switched on power for the motion sensor.
+
 1. Wire it on a breadboard first.
 2. Copy `firmware/secrets.example.yaml` to `secrets.yaml` and fill it in. Never share that file.
 3. Change the three names at the top of `firmware/couch-remote.yaml` to yours, and load it with [ESPHome](https://esphome.io/).
@@ -83,9 +92,9 @@ The board's charger always goes to 100%. To be kinder to the battery, plug the s
 ## Known problems
 - Three buttons sit close to the Wi-Fi antenna. Check the signal before you close the case.
 - The stand should stay put for a normal click with the coins in, but by a small margin (1.3 N sideways on the volume buttons, against up to 1.27 N for a click). The weights are guesses.
-- Menu, Previous and Next can't wake it from sleep yet. Pick it up or press another button first.
-- The wires, the battery's plug and the two charge-sensing resistors are not in the 3D model, so check there is room for them.
-- The software has never been compiled, and the volume buttons use Home Assistant's normal volume steps with no upper limit.
+- A quick tap on Menu, Previous or Next wakes the remote but isn't sent. Hold it about half a second (a guess), or press again.
+- The software compiles with ESPHome 2026.12.2 but has never run on a real board. The volume buttons use Home Assistant's normal volume steps with no upper limit.
+- 6 of the 33 wires still pass over the Wi-Fi antenna, because the small button board sits above it.
 - The stand takes a plain USB-C plug. A magnetic tip has not been designed in or tested.
 - Face down, the power button could be pressed by the table.
 
@@ -95,6 +104,7 @@ This uses a lithium battery. Use one with built-in protection, charge it only th
 ## Rebuilding the model
 ```
 blender -b --factory-startup --python cad/scripts/build_remote.py
+blender -b --factory-startup --python cad/scripts/route_wires.py
 blender -b --factory-startup --python cad/scripts/build_stand.py
 blender -b --factory-startup --python cad/scripts/export_viewer.py
 python cad/scripts/draw_labels.py
