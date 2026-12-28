@@ -9,9 +9,9 @@ Use the same plastic and settings you plan to use for the real case. Pieces 2 to
 You need 3 clickers, a scrap of hole board, a few M2.5 inserts and screws, and 26 US quarters. Pieces 3 and 4 also need the real Wi-Fi board and battery.
 
 ## 0. Dummy remote, for the stand
-**The computer says the stand may fail this one.** With coins in, it should tip at about 1.16 N sideways on the volume-up button. A clicker usually needs about 0.98 N, but can need 1.27 N. The weights are guesses, so test it.
+With coins in, the wider stand (`stand-v3`) should tip at about 1.6 N sideways on the volume-up button. A clicker usually needs about 0.98 N, but can need 1.27 N. The weights are guesses, so test it.
 
-1. Print the whole stand from `print/`, and both dummy halves. Put 10 quarters in each pocket under the stand.
+1. Print `stand-v3.stl` from `print/`, and both dummy halves. Put 10 quarters in each pocket under the stand.
 2. Put quarters in the dummy until it weighs about 105 g with its clickers. Expect 5 or 6; there is room for 10. Pack the space with paper so they can't move, then tape the halves together. Two bits of 1.75 mm filament line them up.
 3. Cut the legs off two clickers. Glue one into the pocket on the right side (volume up) and one into the pocket on the front (power).
 4. Stand it on the table you will use. Press each clicker slowly with a fingertip, 20 times.

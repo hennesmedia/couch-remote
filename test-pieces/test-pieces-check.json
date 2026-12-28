@@ -167,26 +167,26 @@
  ],
  "dummy touches stand": 0,
  "contact patch mm": [
-  94.0,
+  120.0,
   131.9
  ],
  "tips at N (clicker needs 0.98 typical, up to 1.27)": {
   "0 g of coins": {
-   "Volume up, sideways": 0.75,
-   "Volume down, sideways": 0.8,
-   "Power": 1.0,
-   "OK": 1.29
+   "Volume up, sideways": 1.06,
+   "Volume down, sideways": 1.14,
+   "Power": 1.14,
+   "OK": 1.47
   },
   "113 g of coins": {
-   "Volume up, sideways": 1.16,
-   "Volume down, sideways": 1.25,
-   "Power": 1.44,
-   "OK": 1.86
+   "Volume up, sideways": 1.59,
+   "Volume down, sideways": 1.71,
+   "Power": 1.58,
+   "OK": 2.03
   }
  },
  "dummy as clicker sits, coins in": {
-  "Volume up": 1.16,
-  "Power": 1.44
+  "Volume up": 1.59,
+  "Power": 1.58
  },
  "dummy print g (estimate)": 74.0,
  "quarters to reach 105 g": 5.5,
@@ -195,5 +195,5 @@
   3.73,
   5.05
  ],
- "stand print g (estimate)": 96
+ "stand print g (estimate)": 117
 }

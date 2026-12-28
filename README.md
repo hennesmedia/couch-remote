@@ -2,7 +2,7 @@
 
 A 3D printed remote for an Xbox and a stereo that works through [Home Assistant](https://www.home-assistant.io/) over Wi-Fi. No infrared, so no pointing at the TV.
 
-![The remote on its charging stand](pictures/remote-on-its-stand-v2.png)
+![The remote on its charging stand](pictures/remote-on-its-stand-v3.png)
 
 > **Don't print the whole thing yet. Nobody has built one.** Version 2 fixes the faults we found in version 1, but only on the computer. Nothing has been printed, soldered or run on real hardware. Print small test pieces first: see [What to test first](#what-to-test-first).
 
@@ -15,7 +15,7 @@ We measured it and found these faults. The design was wrong, not your printer.
 | Nothing held the Wi-Fi board down (5.3 mm of lift) | Lifts 0.35 mm, with stops behind it for the push of the plug |
 | Rim around the charging hole was 0.25 mm thick | Thicker and deeper, and the hole is bigger: 13.5 x 7.4 mm |
 | Volume buttons were 0.1 mm apart and could stick | 0.46 mm apart |
-| The stand tipped when you pressed a button | Better, but maybe not enough: leans back 35 degrees on a wider, longer foot. **Needs the coins below.** The volume-up button may still tip it |
+| The stand tipped when you pressed a button | Leans back 35 degrees on a wider, longer foot, made wider again in stand version 3. **Needs the coins below.** Estimated, not tested |
 | Two screws had 0.19 mm to spare | 1.09 mm |
 
 **[Try it in 3D](viewer/)**: turn it, press the buttons, take it apart, drop it in the stand. (Needs a web server or GitHub Pages; it won't open from a folder.)
@@ -27,7 +27,7 @@ We measured it and found these faults. The design was wrong, not your printer.
 
 | Buttons | Inside | Stand, cut in half |
 |---|---|---|
-| ![Buttons](pictures/remote-buttons-v2.png) | ![All the parts](pictures/remote-exploded-view-v2.png) | ![Stand](pictures/remote-stand-cutaway-v2.png) |
+| ![Buttons](pictures/remote-buttons-v2.png) | ![All the parts](pictures/remote-exploded-view-v2.png) | ![Stand](pictures/remote-stand-cutaway-v3.png) |
 
 ## Building it with an AI's help
 Give your AI this page's link, or a copy of the files, and tell it which parts and printer you have. Good places for it to start:
@@ -75,7 +75,7 @@ It can be wrong, and so can we. Trust your test prints over either, and have a p
 - Power the sensor from the 3V pin, not the small STEMMA plug, which switches off during sleep.
 
 ## Printing
-- Sizes: remote 153 x 53 x 28 mm, stand 100 x 138 x 69 mm.
+- Sizes: remote 153 x 53 x 28 mm, stand 126 x 138 x 69 mm. Use `stand-v3`; the other parts are still version 2.
 - The stand needs weight. Put 10 US quarters (or about 57 g) in each of the two round pockets underneath, and cover them with tape. If you add feet, put thin pads right at the edge of the foot, because thick feet further in make it easier to tip.
 - For two colours, load `button-caps` and `button-symbols-green` together as one object with two parts.
 - The two case halves should come out smoothest standing on the wide end, with a brim and supports. Not tested.
@@ -84,7 +84,7 @@ It can be wrong, and so can we. Trust your test prints over either, and have a p
 ## What to test first
 Notes from an outside review of version 2 (December 27, 2026). Every number on this page comes from the computer model, and some weights are guesses. Printing will use up part of the small gaps, such as the 0.4 mm button lift and the 0.46 mm between the volume buttons.
 
-**The stand is the weakest point.** An earlier version of this page said it tips at about 1.30 N on the volume buttons. That was too hopeful: it used the middle of the two buttons and the widest part of the foot. Worked out properly, the upper volume button tips it at about **1.16 N**. A clicker usually needs about 0.98 N but can need 1.27 N, so a stiff one could tip it. The weights are guesses.
+**The stand is new, so test it first.** Version 2 of the stand could be tipped by a stiff volume-up button (about 1.16 N). Version 3 has a foot 126 mm wide instead of 100, and should take about **1.6 N**. A clicker usually needs about 0.98 N and can need 1.27 N. The weights are guesses. A light stand can also slide before it tips, so give it grippy pads.
 
 **[Print the test pieces first](test-pieces/)**: a dummy remote for testing the stand, then small pieces for the screw posts, buttons, tail end, battery, volume buttons, seam and power sign, each with what to do and what counts as a pass.
 
@@ -98,7 +98,7 @@ Before you close the case:
 Buy only the cheap parts until the small pieces fit. Steps 3 and 4 do need the real Wi-Fi board and battery. Start with a plain USB-C plug in the stand. If you want a magnetic tip later, choose a real one first and size the hole from it.
 
 ## STEP files
-- They were made from the STL files. Flat faces and round holes came out as true flats and cylinders, and the curved outside as smooth surfaces. The largest difference we measured from the STL is about 0.17 mm, on the stand; 0.09 mm or less on the rest.
+- They were made from the STL files. Flat faces and round holes came out as true flats and cylinders, and the curved outside as smooth surfaces. The largest difference we measured from the STL is about 0.46 mm, on the stand; 0.09 mm or less on the rest. Print from the STL files, and use these for making changes.
 - There is no feature history, and the curved skin is split into patches with uneven seams, so holes are easy to change but the outer shape is not. To change that, edit the scripts in `cad/`.
 - `button-caps` holds 11 parts and `button-symbols-green` holds 22 small ones, all in their real places.
 
@@ -116,7 +116,7 @@ The board's charger always goes to 100%. To be kinder to the battery, plug the s
 
 ## Known problems
 - Three buttons sit close to the Wi-Fi antenna. Check the signal before you close the case.
-- A stiff volume-up button could tip the stand, even with the coins in (about 1.16 N to tip, against 0.98 N for a usual click and up to 1.27 N). The weights are guesses.
+- The stand should stay put for any normal click with the coins in (about 1.6 N to tip, against up to 1.27 N for a click), but the weights are guesses and it may slide on a smooth table. Without the coins a stiff volume button could tip it.
 - A quick tap on Menu, Previous or Next wakes the remote but isn't sent. Hold it about half a second (a guess), or press again.
 - The software compiles with ESPHome 2026.12.2 but has never run on a real board. The volume buttons use Home Assistant's normal volume steps with no upper limit.
 - 6 of the 33 wires still pass over the Wi-Fi antenna, because the small button board sits above it.

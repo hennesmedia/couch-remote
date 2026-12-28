@@ -1,14 +1,14 @@
 {
  "stand_mm": [
-  100.0,
-  137.9,
+  126.0,
+  138.0,
   69.2
  ],
  "docked_height_mm": 173.7,
  "open_edges_volume_pieces": {
   "Stand": [
    0,
-   235.9,
+   311.6,
    1
   ],
   "Plug clamp front": [
@@ -81,28 +81,28 @@
   0
  ],
  "tips over at N (needs 1.27 or more)": {
-  "Power": 1.44,
-  "Up": 1.66,
-  "OK": 1.86,
-  "Home": 2.84,
-  "Play": 3.75,
-  "Volume, sideways": 1.18
+  "Power": 1.58,
+  "Up": 1.82,
+  "OK": 2.03,
+  "Home": 3.11,
+  "Play": 4.11,
+  "Volume, sideways": 1.61
  },
  "same without the coins": {
-  "Power": 1.0,
-  "Up": 1.16,
-  "OK": 1.29,
-  "Home": 1.97,
-  "Play": 2.6
+  "Power": 1.14,
+  "Up": 1.31,
+  "OK": 1.47,
+  "Home": 2.24,
+  "Play": 2.96
  },
  "guessed weights g": {
-  "stand print": 96,
+  "stand print": 117,
   "remote": 105.0,
   "coins": 113.4
  },
- "balance point y": 36.8,
+ "balance point y": 35.5,
  "foot from/to y": [
   -45.0,
-  92.9
+  93.0
  ]
 }

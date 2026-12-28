@@ -5,7 +5,7 @@ import bpy, bmesh, json, math, sys
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, HERE); import remote_shape as sh
-R = REPO; VER = "v2"
+R = REPO; VER = "v2"; SV = "v3"   # SV: stand version. v3: foot 126 mm wide (was 100), so the volume buttons cannot tip it as easily
 bpy.ops.wm.open_mainfile(filepath=R + rf"\cad\models\handheld-remote-{VER}.blend"); S = bpy.context.scene; REMOTE = list(S.objects)
 LEAN, Z0, ZC, RIM = 35.0, 46.0, 13.0, 17.0        # lean back (degrees), tail height, middle of the tail, cup depth
 PORT_Z, PLATE_Y = 8.2, 3.87                         # port middle, and the flat inside the charging hole (remote script)
@@ -40,7 +40,7 @@ def section(y, d):                                   # the remote's outline at l
         a, b2 = p[i-1], p[(i+1) % N]; tx, tz = b2[0]-a[0], b2[1]-a[1]; k = math.hypot(tx, tz); out.append((p[i][0]+tz/k*d, p[i][1]-tx/k*d))
     return out
 def at(y, d): return [D @ Vector((x, y, z+ZC)) for x, z in section(y, d)]
-AX, BY_, CY = 50.0, 69.0, 24.0                        # foot: half width, half depth, how far back its middle sits
+AX, BY_, CY = 63.0, 69.0, 24.0                        # foot: half width, half depth, how far back its middle sits
 def foot(g, z, a=AX, b=BY_, cy=CY, n=2.2): return [Vector((x, cy-q, z)) for x, q in sh.ring(lambda x, q: abs(x/(a+g))**n + abs(q/(b+g))**n - 1, 0, N, 150)]
 u = (D.to_3x3() @ Vector((0, 1, 0))).normalized()
 top = at(RIM, 3.6); base = foot(0, 3); rows = [foot(-3*(1-math.sin(a)), 3-3*math.cos(a)) for a in [i*math.pi/12 for i in range(6)]]
@@ -119,15 +119,15 @@ for k in range(1, 25):
 rep = {"stand_mm": [round(max(q)-min(q), 1) for q in (xs, ys, zs)], "docked_height_mm": round(max(v.z for v in C["Case top"][1]), 1), "open_edges_volume_pieces": info, "overlaps": bad,
        "remote to stand": gap("Case bottom", "Stand"), "plug to hole edge": gap("Cable plug", "Case bottom"), "cable to stand": gap("Cable", "Stand"), "cable bend radius": round(bend, 1), "tip inside port mm": round(F+6.65-4.22, 2),
        "contact while lifting out": slide, "tips over at N (needs 1.27 or more)": TIP, "same without the coins": NOCOIN, "guessed weights g": {"stand print": round(m1), "remote": m2, "coins": mc}, "balance point y": round(cg.y, 1), "foot from/to y": [round(min(ys), 1), round(max(ys), 1)]}
-print("STAND", json.dumps(rep)); json.dump(rep, open(R + rf"\print\stand-check-{VER}.json", "w"), indent=1)
+print("STAND", json.dumps(rep)); json.dump(rep, open(R + rf"\print\stand-check-{SV}.json", "w"), indent=1)
 for n, f, back in (("Stand", "stand", False), ("Plug clamp front", "stand-plug-clamp-front", True), ("Plug clamp back", "stand-plug-clamp-back", True), ("Stand bar", "stand-bar", True)):
     o = NEW[n].copy(); o.data = NEW[n].data.copy(); S.collection.objects.link(o)
     if back: o.data.transform(Matrix.Rotation(math.pi/2, 4, 'X') @ D.inverted())                                      # laid flat for printing
     lo = min(v.co.z for v in o.data.vertices); o.data.transform(Matrix.Translation((0, 0, -lo)))
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.wm.stl_export(filepath=R + rf"\print\{f}-{VER}.stl", export_selected_objects=True); bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.wm.stl_export(filepath=R + rf"\print\{f}-{SV if n == 'Stand' else VER}.stl", export_selected_objects=True); bpy.data.objects.remove(o)
 for o in S.objects:
     if o.type == 'MESH' and not o.name.startswith("table"): o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(28))
-bpy.ops.wm.save_as_mainfile(filepath=R + rf"\cad\models\handheld-remote-stand-{VER}.blend")
+bpy.ops.wm.save_as_mainfile(filepath=R + rf"\cad\models\handheld-remote-stand-{SV}.blend")
 if "--no-render" in sys.argv: sys.exit(0)
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.80, .82, .85, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55
 for loc, e, s in (((-220, -260, 330), 1.8e6, 190), ((260, 40, 300), 1.1e6, 160)):
@@ -143,10 +143,10 @@ try:
 except Exception as e: print("CPU render:", e)
 def shot(name, target, direction, scale, res):
     cam.location = Vector(target)+Vector(direction).normalized()*900; cam.rotation_euler = (-Vector(direction)).to_track_quat('-Z', 'Y').to_euler(); cam.data.ortho_scale = scale; S.render.resolution_x, S.render.resolution_y = res
-    S.render.filepath = R + rf"\pictures\_raw-{name}-{VER}.png"; bpy.ops.render.render(write_still=True)
+    S.render.filepath = R + rf"\pictures\_raw-{name}-{SV}.png"; bpy.ops.render.render(write_still=True)
 shot("docked", (0, 14, 92), (.62, -1, .42), 228, (1200, 1500))
 for o in REMOTE: o.hide_render = True
-shot("stand", (0, 10, 32), (.5, -1, .85), 140, (1200, 1000))
+shot("stand", (0, 10, 32), (.5, -1, .85), 172, (1200, 1000))
 for o in REMOTE: o.hide_render = False
 cm = bpy.data.materials.new("cut face"); cm.use_nodes = True; cm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.62, .45, .20, 1)
 bm = box(.01, 200, -200, 300, -50, 400); me = bpy.data.meshes.new("knife"); bm.to_mesh(me); bm.free(); me.materials.append(cm); knife = bpy.data.objects.new("knife", me); S.collection.objects.link(knife); knife.hide_render = True

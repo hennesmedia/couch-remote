@@ -1,5 +1,5 @@
 # Small test prints cut from the real remote, plus a weighted dummy for testing the stand. Run after build_remote.py and build_stand.py.
-# blender -b --factory-startup --python build_test_pieces.py -- [--no-render] [--models FOLDER --ver v2 --out FOLDER]
+# blender -b --factory-startup --python build_test_pieces.py -- [--no-render] [--models FOLDER --ver v2 --stand-ver v3 --out FOLDER]
 # mm; X = width, Y = length (0 = tail), Z = up (front of the remote).
 import os, sys, json, math; HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import bpy, bmesh
@@ -9,7 +9,7 @@ from mathutils.geometry import convex_hull_2d
 import remote_shape as sh
 A = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 def arg(k, d): return A[A.index(k)+1] if k in A else d
-VER = arg("--ver", "v2"); MODELS = arg("--models", os.path.join(REPO, "cad", "models")); OUT = arg("--out", os.path.join(REPO, "test-pieces")); os.makedirs(OUT, exist_ok=True)
+VER = arg("--ver", "v2"); SV = arg("--stand-ver", "v3"); MODELS = arg("--models", os.path.join(REPO, "cad", "models")); OUT = arg("--out", os.path.join(REPO, "test-pieces")); os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(MODELS, f"handheld-remote-{VER}.blend")); S = bpy.context.scene; SRC = {o.name: o for o in S.objects if o.type == 'MESH'}
 MARK = [n for n in ("Icon mark", "Icon Power") if n in SRC][0]
 def box(x0, x1, y0, y1, z0, z1):
@@ -85,7 +85,7 @@ for i, a in enumerate(names):
             if TR[a].overlap(TS[p]) and not (p == "Battery lid" and "cover" in a): hits.append((a, p))
 rep["touching"] = hits
 # ---- tipping: any edge of the real contact area, push at the real button ----
-with bpy.data.libraries.load(os.path.join(MODELS, f"handheld-remote-stand-{VER}.blend")) as (f, t): t.objects = ["Stand"]
+with bpy.data.libraries.load(os.path.join(MODELS, f"handheld-remote-stand-{SV}.blend")) as (f, t): t.objects = ["Stand"]
 st = t.objects[0]; S.collection.objects.link(st); D = Matrix.Translation((0, 0, 46)) @ Matrix.Rotation(math.radians(55), 4, 'X') @ Matrix.Translation((0, 0, -13))
 bpy.context.view_layer.update()
 rep["dummy touches stand"] = sum(len(tree(P[n][0], D).overlap(tree(st))) for n in ("0-dummy-remote-back", "0-dummy-remote-front"))
