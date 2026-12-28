@@ -4,7 +4,7 @@ A 3D printed remote for an Xbox and a stereo that works through [Home Assistant]
 
 ![The remote on its charging stand](pictures/remote-on-its-stand-v2.png)
 
-> **Don't print the whole thing yet. Nobody has built one.** Version 2 fixes the faults we found in version 1, but only on the computer. Nothing has been printed, soldered or run on real hardware. Print small test pieces first: one button in its hole, the charging hole, the screw posts, and the stand's cup.
+> **Don't print the whole thing yet. Nobody has built one.** Version 2 fixes the faults we found in version 1, but only on the computer. Nothing has been printed, soldered or run on real hardware. Print small test pieces first: see [What to test first](#what-to-test-first).
 
 ### If you downloaded version 1, don't print it
 We measured it and found these faults. The design was wrong, not your printer.
@@ -71,6 +71,31 @@ We measured it and found these faults. The design was wrong, not your printer.
 - For two colours, load `button-caps` and `button-symbols-green` together as one object with two parts.
 - The two case halves should come out smoothest standing on the wide end, with a brim and supports. Not tested.
 - The stand's plug clamp is sized for a guessed plug (11.6 x 6.2 mm). Measure yours, change `PLUG` in `cad/scripts/build_stand.py`, and run it again.
+
+## What to test first
+Notes from an outside review of version 2 (December 27, 2026). Every number on this page comes from the computer model, and some weights are guesses. Printing will use up part of the small gaps, such as the 0.4 mm button lift and the 0.46 mm between the volume buttons.
+
+**The stand is the weakest point.** It should tip at about 1.30 N sideways on the volume buttons, and a click can need up to 1.27 N. That is about 2% to spare, on guessed weights. Test it before you print the full case: print the whole stand, add the coins, put in something with the shape and weight of the remote, and push where the volume buttons would be. If it tips or feels close, it needs a wider foot or more weight.
+
+Then test small pieces, in this order. There are no ready-made files for them yet, so cut them from the STEP files.
+
+| Order | Piece | What to check |
+|---|---|---|
+| 1 | Screw posts, with a few hole sizes | The insert goes in straight and the post doesn't split |
+| 2 | One button in its piece of case | It clicks 50 times without sticking and can't be pulled out |
+| 3 | Tail end, both halves | The real Wi-Fi board goes in and stays down, the cable plugs in fully, the battery plug clears the wall |
+| 4 | A slice of the battery space | The real battery drops in with no force |
+| 5 | Volume buttons, both halves | Each one clicks alone and doesn't drag |
+| 6 | A 10 mm slice of both halves | The halves close by hand and the seam is even |
+| 7 | Top of the stand, with the plug clamp | The tail end from step 3 seats every time and lifts out with one hand |
+| 8 | Power button in two colours | The sign prints cleanly |
+
+Before you close the case:
+- Test the Wi-Fi signal with the case open, then again closed and in your hand.
+- Have someone who knows electronics check the wiring before you connect the battery.
+- Try the half-second hold on Menu, Previous and Next. It is a guess and can be changed in the software.
+
+Buy only the cheap parts until the small pieces fit. Steps 3 and 4 do need the real Wi-Fi board and battery. Start with a plain USB-C plug in the stand. If you want a magnetic tip later, choose a real one first and size the hole from it.
 
 ## STEP files
 - They were made from the STL files. Flat faces and round holes came out as true flats and cylinders, and the curved outside as smooth surfaces. The largest difference we measured from the STL is about 0.17 mm, on the stand; 0.09 mm or less on the rest.
