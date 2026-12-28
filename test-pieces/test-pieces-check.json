@@ -157,6 +157,34 @@
      1.6
     ]
    ]
+  },
+  "9-cord-clips": {
+   "open_edges": 0,
+   "cm3": 2.59,
+   "grams_estimate": 3.2,
+   "separate_lumps": 4,
+   "lump_sizes": [
+    [
+     15.0,
+     24.8,
+     4.8
+    ],
+    [
+     15.0,
+     24.8,
+     4.3
+    ],
+    [
+     15.0,
+     24.8,
+     3.8
+    ],
+    [
+     15.0,
+     24.8,
+     3.3
+    ]
+   ]
   }
  },
  "touching": [
@@ -166,6 +194,40 @@
   ]
  ],
  "dummy touches stand": 0,
+ "cord clips": {
+  "3.0 mm cord": {
+   "clip touches stand without crush ribs": 0,
+   "with them": 64,
+   "cord squeezed mm3": 21.4,
+   "open edges": 0,
+   "bottom above table mm": 0.3,
+   "stand stops a pull": true
+  },
+  "3.5 mm cord": {
+   "clip touches stand without crush ribs": 0,
+   "with them": 64,
+   "cord squeezed mm3": 24.1,
+   "open edges": 0,
+   "bottom above table mm": 0.3,
+   "stand stops a pull": true
+  },
+  "4.0 mm cord": {
+   "clip touches stand without crush ribs": 0,
+   "with them": 64,
+   "cord squeezed mm3": 26.4,
+   "open edges": 0,
+   "bottom above table mm": 0.3,
+   "stand stops a pull": true
+  },
+  "4.5 mm cord": {
+   "clip touches stand without crush ribs": 0,
+   "with them": 64,
+   "cord squeezed mm3": 28.6,
+   "open edges": 0,
+   "bottom above table mm": 0.3,
+   "stand stops a pull": true
+  }
+ },
  "contact patch mm": [
   120.0,
   131.9

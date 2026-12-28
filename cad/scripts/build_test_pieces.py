@@ -54,6 +54,25 @@ P["4-battery-case-back"] = (cut("Case bottom", "4-battery-case-back", 64.45, 85)
 for b, n in (("VolDown", "down"), ("VolUp", "up")): P[f"5-volume-button-{n}"] = (copy("Cap "+b, f"5-volume-button-{n}"), Matrix.Rotation(-math.pi/2, 4, 'Y'))      # flat back on the bed
 P["8-power-button"] = (copy("Cap Power", "8-power-button"), FLAT); P["8-power-button-sign"] = (copy(MARK, "8-power-button-sign"), FLAT)
 
+# 9: cord clips for the stand's back groove (6.4 mm wide, round roof at 6.8 mm). The clip pushes the cord against the roof; its wide end sits in the hollow, so a tug can't pull it out
+ROOF, GW, MOUTH, PINCH = 6.8, 3.2, 34.0, .4; CORDS = (3.0, 3.5, 4.0, 4.5); CLIP = {}
+def rod(x, z, y0, y1, r, seg=64): b = cyl(0, 0, -(y1-y0)/2, (y1-y0)/2, r, seg); bmesh.ops.transform(b, matrix=Matrix.Translation((x, (y0+y1)/2, z)) @ Matrix.Rotation(math.pi/2, 4, 'X'), verts=b.verts); return b
+def clip(d, ribs=True):
+    low = ROOF-d+PINCH; o = obj("clip", box(-GW+.15, GW-.15, 29.2, MOUTH+20, .3, ROOF-GW))                        # low: where the cord rests
+    boolean(o, [rod(0, ROOF-GW, 29.2, MOUTH+20, GW-.15)], 'UNION'); boolean(o, [box(-20, 20, 0, 90, .3, low+.9)], 'INTERSECT')
+    boolean(o, [box(-7.5, 7.5, 29.2, MOUTH-.9, .3, 3.3)], 'UNION')
+    cuts = [rod(0, low+d/2, 20, 70, d/2), box(-1.5, 1.5, MOUTH+18, MOUTH+21, 0, 1.4)]                               # bed for the cord, and a notch to pry it out
+    boolean(o, cuts + [cyl(x, y, -1, 9, .7, 24) for x, y in ((-5.4, 30.3), (5.4, 30.3), (-5.4, 32.0), (5.4, 32.0))[:CORDS.index(d)+1]], 'DIFFERENCE')
+    if ribs:
+        for y in (39, 44, 49):                                                                                   # small ridges that bite the cord
+            b = box(-d/2-.2, d/2+.2, y-.3, y+.3, low-.5, low+.35); boolean(o, [b], 'UNION')
+        boolean(o, [rod(s*(GW-.25), 1.9, y0, y0+3, .35, 16) for s in (-1, 1) for y0 in (36.05, 48.05)], 'UNION')           # crush ribs: 0.1 mm wider than the groove on each side
+    return o
+for d in CORDS: CLIP[d] = clip(d)
+bm = bmesh.new()
+for i, d in enumerate(CORDS): me = CLIP[d].data.copy(); me.transform(Matrix.Translation((-28.5+19*i, 0, 0))); bm.from_mesh(me)
+P["9-cord-clips"] = (obj("9-cord-clips", bm), FLAT)
+
 def info(o):                                                # open edges, volume, area, separate lumps, thinnest lump
     n = bmesh.new(); n.from_mesh(o.data); bmesh.ops.remove_doubles(n, verts=n.verts, dist=1e-4); bad = sum(not e.is_manifold for e in n.edges); v = n.calc_volume()/1000; a = sum(f.calc_area() for f in n.faces)/100
     seen = set(); lumps = []
@@ -80,7 +99,7 @@ TR = {n: tree(P[n][0]) for n in names}; TS = {n: tree(SRC[n]) for n in PARTS}
 for i, a in enumerate(names):
     for b in names[i+1:]:
         if a[0] == b[0] and a[0] != "8" and TR[a].overlap(TR[b]): hits.append((a, b))
-    if a[0] not in "0148":
+    if a[0] not in "01489":
         for p in PARTS:
             if TR[a].overlap(TS[p]) and not (p == "Battery lid" and "cover" in a): hits.append((a, p))
 rep["touching"] = hits
@@ -89,6 +108,12 @@ with bpy.data.libraries.load(os.path.join(MODELS, f"handheld-remote-stand-{SV}.b
 st = t.objects[0]; S.collection.objects.link(st); D = Matrix.Translation((0, 0, 46)) @ Matrix.Rotation(math.radians(55), 4, 'X') @ Matrix.Translation((0, 0, -13))
 bpy.context.view_layer.update()
 rep["dummy touches stand"] = sum(len(tree(P[n][0], D).overlap(tree(st))) for n in ("0-dummy-remote-back", "0-dummy-remote-front"))
+ts = tree(st); rep["cord clips"] = {}
+for d in CORDS:
+    bare = clip(d, False); cord = obj("cord", rod(0, ROOF-d/2-.02, 36, 53, d/2, 65)); solo = boolean(obj("s", rod(0, ROOF-d/2-.02, 36, 53, d/2, 65)), [box(-20, 20, 0, 90, -5, 20)], 'INTERSECT')
+    squeeze = bmesh.new(); squeeze.from_mesh(CLIP[d].data); x = boolean(solo, [squeeze], 'INTERSECT'); zs = [v.co.z for v in CLIP[d].data.vertices]
+    rep["cord clips"][f"{d} mm cord"] = {"clip touches stand without crush ribs": len(tree(bare).overlap(ts)), "with them": len(tree(CLIP[d]).overlap(ts)), "cord squeezed mm3": round(info(x)[1]*1000, 1), "open edges": info(CLIP[d])[0], "bottom above table mm": round(min(zs), 2),
+        "stand stops a pull": len(tree(CLIP[d], Matrix.Translation((0, 2, 0))).overlap(ts)) > len(tree(CLIP[d]).overlap(ts))}
 def centre(o):
     n = bmesh.new(); n.from_mesh(o.data); bmesh.ops.triangulate(n, faces=n.faces); c, tot = Vector(), 0
     for f in n.faces: a, b, d = (v.co for v in f.verts); q = a.dot(b.cross(d)); tot += q; c += (a+b+d)/4*q
@@ -128,10 +153,10 @@ def mat(n, c, r): m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_
 GREY, GREEN = mat("print", (.30, .33, .37), .5), mat("print green", (.02, .42, .05), .4)
 AT = {"0-dummy-remote-back": (-115, 40), "0-dummy-remote-front": (-50, 40), "1-screw-posts": (25, 98), "2-button-row-case-back": (25, 62), "2-button-row-case-front": (25, 40), "2-button-back-gap-0.25": (5, 18), "2-button-home-gap-0.35": (25, 18), "2-button-menu-gap-0.45": (45, 18),
       "3-tail-end-back": (95, 90), "3-tail-end-front": (95, 50), "4-battery-case-back": (-115, -85), "4-battery-cover": (-115, -115), "5-volume-back": (-45, -75), "5-volume-front": (-45, -98), "5-volume-battery-cover": (-45, -126), "5-volume-button-down": (-8, -75), "5-volume-button-up": (-8, -95),
-      "6-seam-back": (35, -80), "6-seam-front": (35, -102), "8-power-button": (95, -92), "8-power-button-sign": (95, -92)}
+      "6-seam-back": (35, -80), "6-seam-front": (35, -102), "8-power-button": (95, -92), "8-power-button-sign": (95, -92), "9-cord-clips": (90, -28)}
 for n, (x, y) in AT.items():
     o = bpy.data.objects["PRINT "+n]; o.location = (x, y, 0); o.data.materials.clear(); o.data.materials.append(GREEN if n.endswith("sign") else GREY); o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(28))
-for d, xy in (("0", (-82, -48)), ("1", (-14, 98)), ("2", (-14, 52)), ("3", (128, 68)), ("4", (-115, -60)), ("5", (-45, -53)), ("6", (35, -60)), ("8", (95, -70))):
+for d, xy in (("0", (-82, -48)), ("1", (-14, 98)), ("2", (-14, 52)), ("3", (128, 68)), ("4", (-115, -60)), ("5", (-45, -53)), ("6", (35, -60)), ("8", (95, -70)), ("9", (90, -4))):
     c = bpy.data.curves.new("n"+d, 'FONT'); c.body = d; c.size = 15; c.align_x = 'CENTER'; c.align_y = 'CENTER'; o = bpy.data.objects.new("n"+d, c); S.collection.objects.link(o); o.location = (*xy, .1); c.materials.append(mat("ink"+d, (.02, .02, .02), .6))
 me = bpy.data.meshes.new("floor"); me.from_pydata([(-3000, -3000, -.05), (3000, -3000, -.05), (3000, 3000, -.05), (-3000, 3000, -.05)], [], [(0, 1, 2, 3)]); me.materials.append(mat("floor", (.78, .79, .80), .8)); S.collection.objects.link(bpy.data.objects.new("floor", me))
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.85, .88, .92, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .5
@@ -145,3 +170,12 @@ try:
 except Exception as e: print("CPU render:", e)
 S.render.use_stamp_filename = False                         # keeps your folder name out of the picture
 bpy.ops.render.render(write_still=True)
+# ---------- picture: the stand from underneath, with a clip and cord in place ----------
+S.collection.objects.link(st); 
+for o in S.objects: o.hide_render = o.type in ('MESH', 'FONT')
+st.hide_render = False; st.data.materials.clear(); st.data.materials.append(GREY); st.data.shade_smooth(); st.data.set_sharp_from_angle(angle=math.radians(28))
+c = CLIP[4.0]; c.hide_render = False; c.data.materials.clear(); c.data.materials.append(GREEN)
+q = obj("cord", rod(0, ROOF-2, 24, 125, 1.9)); q.data.materials.append(mat("cord", (.35, .42, .55), .5)); q.data.shade_smooth(); q.data.set_sharp_from_angle(angle=math.radians(40))
+o = bpy.data.objects["l"]; o.location = (-150, 160, -420); o.rotation_euler = (-o.location).to_track_quat('-Z', 'Y').to_euler()
+d = Vector((.45, .55, -1)).normalized(); cam.location = d*900+Vector((0, 45, 0)); cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); cam.data.ortho_scale = 115
+S.render.resolution_x, S.render.resolution_y = 1400, 1100; S.render.filepath = os.path.join(OUT, "cord-clip.png"); bpy.ops.render.render(write_still=True)

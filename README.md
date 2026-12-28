@@ -79,6 +79,7 @@ It can be wrong, and so can we. Trust your test prints over either, and have a p
 - The stand needs weight. Put 10 US quarters (or about 57 g) in each of the two round pockets underneath, and cover them with tape. If you add feet, put thin pads right at the edge of the foot, because thick feet further in make it easier to tip.
 - For two colours, load `button-caps` and `button-symbols-green` together as one object with two parts.
 - The two case halves should come out smoothest standing on the wide end, with a brim and supports. Not tested.
+- The stand's cord needs one of the clips in [`test-pieces/9-cord-clips.stl`](test-pieces/#the-cord-clip), so a tug doesn't pull on the plug.
 - The stand's plug clamp is sized for a guessed plug (11.6 x 6.2 mm). Measure yours, change `PLUG` in `cad/scripts/build_stand.py`, and run it again.
 
 ## What to test first
@@ -86,7 +87,7 @@ Notes from an outside review of version 2 (December 27, 2026). Every number on t
 
 **The stand is new, so test it first.** Version 2 of the stand could be tipped by a stiff volume-up button (about 1.16 N). Version 3 has a foot 126 mm wide instead of 100, and should take about **1.6 N**. A clicker usually needs about 0.98 N and can need 1.27 N. The weights are guesses. A light stand can also slide before it tips, so give it grippy pads.
 
-**[Print the test pieces first](test-pieces/)**: a dummy remote for testing the stand, then small pieces for the screw posts, buttons, tail end, battery, volume buttons, seam and power sign, each with what to do and what counts as a pass.
+**[Print the test pieces first](test-pieces/)**: a dummy remote for testing the stand, then small pieces for the screw posts, buttons, tail end, battery, volume buttons, seam, power sign and cord clip, each with what to do and what counts as a pass.
 
 ![Test pieces](test-pieces/test-pieces.png)
 

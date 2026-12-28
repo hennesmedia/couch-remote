@@ -18,7 +18,7 @@ With coins in, the wider stand (`stand-v3`) should tip at about 1.6 N sideways o
 
 **Pass:** it clicks every time and the foot never lifts. **Fail:** it lifts or slides first. The stand then needs a wider foot or more weight. Thick feet under the coin pockets make tipping easier, because the stand then pivots further in. Put thin pads right at the edge of the foot instead.
 
-## 1 to 8
+## 1 to 9
 | # | Files | What to do | Pass |
 |---|---|---|---|
 | 1 | `1-screw-posts` | One to four dots mark holes of 3.3, 3.5, 3.6 and 3.8 mm. The case uses 3.5. Press an insert into each | Goes in straight, no split, the screw clamps before it bottoms out |
@@ -29,6 +29,19 @@ With coins in, the wider stand (`stand-v3`) should tip at about 1.6 N sideways o
 | 6 | `6-seam-back`, `-front` | Push the halves together. Quick to print, so use it to tune your settings | Closes by hand, with a step you can hardly feel |
 | 7 | no file | Use the stand from test 0 with piece 3 and your own USB-C cable. The plug clamp is sized for a guessed plug, so measure yours first | Seats 10 times out of 10 and lifts out with one hand |
 | 8 | `8-power-button`, `8-power-button-sign` | Load both together as one object with two parts, in two colours | The sign is clean, with no gaps or smears |
+| 9 | `9-cord-clips` | Four clips for the stand's cord. One to four holes mark cords about 3.0, 3.5, 4.0 and 4.5 mm thick. See below | A firm tug on the cord doesn't move the plug |
+
+### The cord clip
+![The clip in the back groove, seen from underneath](cord-clip.png)
+
+This is also a real part of the finished stand. Without it, a tug on the cord pulls on the plug.
+
+1. Fit the plug, clamp and bar first, and leave a little slack in the bend.
+2. Turn the stand over and lay the cord in the back groove.
+3. Press in the clip nearest your cord's size, ridges against the cord and the wide end inside the hollow. Go up or down a size if it is loose or won't go in. Don't crush the cord.
+4. To take it out, pry at the small notch.
+
+If the plug itself is a little loose in its clamp, wrap a thin strip of rubber or tape around it. If it is much smaller than 11.6 x 6.2 mm, change `PLUG` in `cad/scripts/build_stand.py` instead.
 
 `test-pieces-check.json` has the computer's checks. To rebuild after changing the design, run `cad/scripts/build_test_pieces.py`.
 
