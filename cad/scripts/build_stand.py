@@ -109,8 +109,8 @@ info = {n: solid_info(o)[:3] for n, o in NEW.items()}; vs, cs = solid_info(body)
 AR = sum(((b-a).cross(c-a)).length/2 for a, b, c in ((C["Stand"][1][i] for i in t) for t in TRI))/100; m1, m2 = ((vs-AR*.12)*.15+AR*.12)*1.24, 105.0; cr = D @ Vector((0, 75, 13)); cn = Vector((0, 45, 9)); mc = 113.4; cg0 = (cs*m1 + cr*m2)/(m1+m2); cg = (cs*m1 + cr*m2 + cn*mc)/(m1+m2+mc)                 # half-filled print, remote about 105 g: guesses
 OKY = 71.5+12*2.54; TIP = {}; NOCOIN = {}
 for k, y, z in (("Power", OKY+25.4, 28.2), ("Up", OKY+10.16, 27.4), ("OK", OKY, 27), ("Home", 71.5, 27.5), ("Play", 57.5, 27.3)):          # push straight into a button until the back edge of the foot is the pivot
-    q, f = D @ Vector((0, y, z)), D.to_3x3() @ Vector((0, 0, -1)); rear = max(v.y for v in C["Stand"][1]); arm = f.y*q.z + f.z*(rear-q.y); TIP[k], NOCOIN[k] = [round(m/1000*9.81*(rear-g.y)/arm, 2) if arm > 0 else 99 for m, g in ((m1+m2+mc, cg), (m1+m2, cg0))]
-q = D @ Vector((26, 86.8, 15.7)); TIP["Volume, sideways"] = round((m1+m2+mc)/1000*9.81*max(v.x for v in C["Stand"][1])/q.z, 2)
+    q, f = D @ Vector((0, y, z)), D.to_3x3() @ Vector((0, 0, -1)); rear = max(v.y for v in C["Stand"][1] if v.z < .02); arm = f.y*q.z + f.z*(rear-q.y); TIP[k], NOCOIN[k] = [round(m/1000*9.81*(rear-g.y)/arm, 2) if arm > 0 else 99 for m, g in ((m1+m2+mc, cg), (m1+m2, cg0))]
+q = D @ Vector((27, 91.88, 15.7)); TIP["Volume, sideways"] = round((m1+m2+mc)/1000*9.81*max(v.x for v in C["Stand"][1] if v.z < .02)/q.z, 2)
 ys = [v.y for v in C["Stand"][1]]; zs = [v.z for v in C["Stand"][1]]; xs = [v.x for v in C["Stand"][1]]
 # lifting it straight out: slide the remote up in steps and look for contact
 slide = []
