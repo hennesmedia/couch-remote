@@ -93,7 +93,7 @@ Then test small pieces, in this order. There are no ready-made files for them ye
 Before you close the case:
 - Test the Wi-Fi signal with the case open, then again closed and in your hand.
 - Have someone who knows electronics check the wiring before you connect the battery.
-- Try the half-second hold on Menu, Previous and Next. It is a guess and can be changed in the software.
+- Time how long you must hold Menu, Previous or Next for the press to be sent from sleep. Half a second is a guess at how long the board takes to start. It is not a setting, so making it shorter means a faster start or different wiring.
 
 Buy only the cheap parts until the small pieces fit. Steps 3 and 4 do need the real Wi-Fi board and battery. Start with a plain USB-C plug in the stand. If you want a magnetic tip later, choose a real one first and size the hole from it.
 
